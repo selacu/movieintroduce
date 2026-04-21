@@ -87,11 +87,11 @@
                 <!-- 热门搜索标签 -->
                 <div class="hero-tags mt-4">
                     <span class="tag-label">热门搜索：</span>
-                    <span class="tag-item">科幻</span>
-                    <span class="tag-item">动作</span>
-                    <span class="tag-item">喜剧</span>
-                    <span class="tag-item">爱情</span>
-                    <span class="tag-item">动画</span>
+                    <a class="tag-item" th:href="@{/search(genre='科幻')}">科幻</a>
+                    <a class="tag-item" th:href="@{/search(genre='动作')}">动作</a>
+                    <a class="tag-item" th:href="@{/search(genre='喜剧')}">喜剧</a>
+                    <a class="tag-item" th:href="@{/search(genre='爱情')}">爱情</a>
+                    <a class="tag-item" th:href="@{/search(genre='动画')}">动画</a>
                 </div>
             </div>
         </div>

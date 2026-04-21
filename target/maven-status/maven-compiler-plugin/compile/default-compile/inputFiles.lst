@@ -3,6 +3,7 @@ D:\filmrcs\src\main\java\com\example\filmrcs\repository\OrderRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\UserRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\config\PasswordConfig.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\FootprintRepository.java
+D:\filmrcs\src\main\java\com\example\filmrcs\controller\SearchController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\FootprintController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\MovieController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\service\MovieService.java
