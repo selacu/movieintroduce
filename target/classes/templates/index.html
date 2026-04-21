@@ -120,7 +120,15 @@
                                 电影简介...
                             </p>
                             <div class="mt-auto">
-                                <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-primary btn-sm w-100">查看详情</a>
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                                    <a sec:authorize="isAuthenticated()" th:href="@{/ticket/movie/{id}(id=${movie.id})}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 立即购票
+                                    </a>
+                                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 登录购票
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
