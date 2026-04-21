@@ -111,14 +111,9 @@
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
                 <div class="col" th:each="movie : ${latestMovies}">
                     <div class="card movie-card h-100 shadow-sm">
-                        <div class="position-relative">
-                            <a th:href="@{/movie/{id}(id=${movie.id})}">
-                                <img th:src="${movie.imageUrl}" class="card-img-top" alt="电影海报" style="height: 280px; object-fit: cover;">
-                            </a>
-                            <span th:if="${wantToWatchIds != null and wantToWatchIds.contains(movie.id)}" class="position-absolute top-0 end-0 badge bg-warning m-2">
-                                <i class="bi bi-bookmark-heart"></i> 想看
-                            </span>
-                        </div>
+                        <a th:href="@{/movie/{id}(id=${movie.id})}">
+                            <img th:src="${movie.imageUrl}" class="card-img-top" alt="电影海报" style="height: 280px; object-fit: cover;">
+                        </a>
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">
                                 <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
@@ -138,18 +133,6 @@
                                     <a sec:authorize="isAuthenticated()" th:href="@{/ticket/movie/{id}(id=${movie.id})}" class="btn btn-success btn-sm">
                                         <i class="bi bi-ticket-perforated"></i> 立即购票
                                     </a>
-                                    <form th:if="${wantToWatchIds == null or !wantToWatchIds.contains(movie.id)}" sec:authorize="isAuthenticated()" th:action="@{/want-to-watch/{id}(id=${movie.id})}" method="post">
-                                        <input type="hidden" name="redirect" value="/">
-                                        <button type="submit" class="btn btn-warning btn-sm">
-                                            <i class="bi bi-bookmark-heart"></i> 想看
-                                        </button>
-                                    </form>
-                                    <form th:if="${wantToWatchIds != null and wantToWatchIds.contains(movie.id)}" sec:authorize="isAuthenticated()" th:action="@{/remove-want-to-watch/{id}(id=${movie.id})}" method="post">
-                                        <input type="hidden" name="redirect" value="/">
-                                        <button type="submit" class="btn btn-outline-warning btn-sm">
-                                            <i class="bi bi-bookmark-x"></i> 取消想看
-                                        </button>
-                                    </form>
                                     <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-success btn-sm">
                                         <i class="bi bi-ticket-perforated"></i> 登录购票
                                     </a>
