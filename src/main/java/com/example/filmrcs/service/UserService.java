@@ -3,6 +3,7 @@ package com.example.filmrcs.service;
 import com.example.filmrcs.entity.User;
 import com.example.filmrcs.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -46,9 +47,14 @@ public class UserService implements UserDetailsService {
         return userRepository.findByUsername(username);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public User registerUser(String username, String password) {
         if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException("用户名已存在");
+        }
+        
+        Optional<User> existingUser = userRepository.findByUsername(username);
+        if (existingUser.isPresent()) {
             throw new IllegalArgumentException("用户名已存在");
         }
         
@@ -57,6 +63,10 @@ public class UserService implements UserDetailsService {
         user.setPassword(passwordEncoder.encode(password));
         user.setEnabled(true);
         
-        return userRepository.save(user);
+        try {
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalArgumentException("用户名已存在");
+        }
     }
 }
