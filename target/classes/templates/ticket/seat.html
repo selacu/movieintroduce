@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选择座位 - 电影介绍</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .ticket-container {
+            margin-top: 100px;
+        }
+        .screen {
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            height: 8px;
+            border-radius: 50%;
+            margin: 20px auto 40px;
+            position: relative;
+            box-shadow: 0 3px 15px rgba(102, 126, 234, 0.5);
+        }
+        .screen::after {
+            content: '银幕';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #999;
+            font-size: 12px;
+        }
+        .seat {
+            width: 35px;
+            height: 35px;
+            margin: 3px;
+            border-radius: 8px 8px 0 0;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .seat.available {
+            background: #e9ecef;
+            color: #666;
+        }
+        .seat.available:hover {
+            background: #28a745;
+            color: white;
+            transform: scale(1.1);
+        }
+        .seat.selected {
+            background: #28a745;
+            color: white;
+        }
+        .seat.occupied {
+            background: #dc3545;
+            color: white;
+            cursor: not-allowed;
+        }
+        .seat-label {
+            width: 35px;
+            margin: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #999;
+        }
+        .seat-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .seat-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px 4px 0 0;
+        }
+        .summary-card {
+            position: sticky;
+            top: 100px;
+        }
+        .movie-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎬</span>
+                <span class="brand-text">电影介绍</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door-fill"></i> 首页
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/ticket/my-orders">
+                            <i class="bi bi-receipt"></i> 我的订单
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container ticket-container pb-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <a th:href="@{/ticket/showtime?movieId={movieId}&date={date}&cinemaId={cinemaId}(movieId=${showtime.movie.id}, date=${#temporals.format(showtime.date, 'yyyy-MM-dd')}, cinemaId=${showtime.cinema.id})}" class="text-decoration-none text-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回选择场次
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4 text-center"><i class="bi bi-geo-alt"></i> 选择座位</h5>
+                        
+                        <div class="screen"></div>
+                        
+                        <div class="seat-map">
+                            <div th:each="row, rowStat : ${seatMap}" class="seat-row">
+                                <span class="seat-label" th:text="${#strings.substring(rowStat.index, 0, 1) != '' ? #strings.substring('ABCDEFGH', rowStat.index, rowStat.index + 1) : 'A'}">A</span>
+                                <div th:each="seat : ${row}">
+                                    <button class="seat" 
+                                            th:classappend="${#lists.contains(occupiedSeats, seat)} ? 'occupied' : 'available'"
+                                            th:disabled="${#lists.contains(occupiedSeats, seat)}"
+                                            th:data-seat="${seat}"
+                                            th:text="${#strings.substring(seat, 1)}">1</button>
+                                </div>
+                                <span class="seat-label" th:text="${#strings.substring('ABCDEFGH', rowStat.index, rowStat.index + 1)}">A</span>
+                            </div>
+                        </div>
+
+                        <div class="seat-legend">
+                            <div class="legend-item">
+                                <div class="legend-box" style="background: #e9ecef;"></div>
+                                <span>可选</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-box" style="background: #28a745;"></div>
+                                <span>已选</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-box" style="background: #dc3545;"></div>
+                                <span>已售</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card summary-card border-0 shadow-sm rounded-3">
+                    <div class="movie-info mb-3">
+                        <div class="d-flex align-items-center">
+                            <img th:src="${showtime.movie.imageUrl}" class="rounded me-3" alt="电影海报" style="height: 80px; width: 55px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-1 fw-bold" th:text="${showtime.movie.title}">电影标题</h6>
+                                <p class="mb-1 small opacity-90" th:text="${showtime.cinema.name}">影院名称</p>
+                                <p class="mb-0 small opacity-90">
+                                    <span th:text="${showtime.hallName}">1号厅</span> | 
+                                    <span th:text="${#temporals.format(showtime.date, 'MM月dd日')}">04月21日</span> | 
+                                    <span th:text="${#temporals.format(showtime.startTime, 'HH:mm')}">14:00</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h6 class="mb-3 fw-bold">订单信息</h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">已选座位</label>
+                            <div id="selectedSeatsDisplay" class="fw-bold text-success">请选择座位</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">票数</label>
+                            <div id="ticketCountDisplay" class="fw-bold">0 张</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small text-muted">单价</label>
+                            <div class="fw-bold">¥<span th:text="${showtime.price}">50</span> / 张</div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="text-muted">合计</span>
+                            <span class="fw-bold text-danger fs-4">¥<span id="totalAmount">0</span></span>
+                        </div>
+
+                        <form id="seatForm" th:action="@{/ticket/confirm}" method="post">
+                            <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+                            <input type="hidden" name="seats" id="selectedSeatsInput">
+                            <input type="hidden" name="ticketCount" id="ticketCountInput">
+                            <button type="submit" id="confirmBtn" class="btn btn-success w-100 py-3 fw-bold" disabled>
+                                确认选座 <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 电影介绍网站. 保留所有权利.</p>
+            <p class="text-muted small mb-0">发现精彩，享受电影</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        var selectedSeats = [];
+        var pricePerTicket = /*[[${showtime.price}]]*/ 50;
+        
+        document.querySelectorAll('.seat.available').forEach(function(seat) {
+            seat.addEventListener('click', function() {
+                var seatName = this.getAttribute('data-seat');
+                
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    selectedSeats = selectedSeats.filter(function(s) { return s !== seatName; });
+                } else {
+                    this.classList.add('selected');
+                    selectedSeats.push(seatName);
+                }
+                
+                selectedSeats.sort();
+                updateSummary();
+            });
+        });
+        
+        function updateSummary() {
+            var seatsDisplay = document.getElementById('selectedSeatsDisplay');
+            var countDisplay = document.getElementById('ticketCountDisplay');
+            var totalDisplay = document.getElementById('totalAmount');
+            var seatsInput = document.getElementById('selectedSeatsInput');
+            var countInput = document.getElementById('ticketCountInput');
+            var confirmBtn = document.getElementById('confirmBtn');
+            
+            if (selectedSeats.length > 0) {
+                seatsDisplay.textContent = selectedSeats.join(', ');
+                seatsDisplay.className = 'fw-bold text-success';
+                countDisplay.textContent = selectedSeats.length + ' 张';
+                totalDisplay.textContent = (selectedSeats.length * pricePerTicket).toFixed(2);
+                seatsInput.value = selectedSeats.join(',');
+                countInput.value = selectedSeats.length;
+                confirmBtn.disabled = false;
+            } else {
+                seatsDisplay.textContent = '请选择座位';
+                seatsDisplay.className = 'fw-bold text-muted';
+                countDisplay.textContent = '0 张';
+                totalDisplay.textContent = '0';
+                seatsInput.value = '';
+                countInput.value = '0';
+                confirmBtn.disabled = true;
+            }
+        }
+    </script>
+</body>
+</html>
