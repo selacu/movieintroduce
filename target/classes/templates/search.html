@@ -20,6 +20,63 @@
             margin: 0 auto;
         }
         
+        .search-logic-section {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .search-logic-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .search-logic-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .search-logic-btn.active {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .keyword-tags {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .keyword-tag {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .keyword-tag .badge {
+            background-color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+        }
+        
+        .search-info {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
         .no-results {
             text-align: center;
             padding: 4rem 2rem;
@@ -66,6 +123,27 @@
         
         .advanced-search-link:hover {
             color: white;
+        }
+        
+        .logic-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .logic-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            margin-bottom: 5px;
+            z-index: 1000;
         }
     </style>
 </head>
@@ -136,7 +214,29 @@
             <p class="mb-4" th:if="${searchQuery == ''}">
                 请输入关键词进行搜索
             </p>
-            <p class="mb-4">
+            
+            <!-- 多关键字显示 -->
+            <div class="keyword-tags" th:if="${keywordCount > 0}">
+                <span class="search-info">识别到 <strong th:text="${keywordCount}">0</strong> 个关键词：</span>
+                <span th:each="kw, iter : ${keywords}" class="keyword-tag">
+                    <span th:text="${kw}">关键词</span>
+                    <span class="badge" th:text="${iter.count}">1</span>
+                </span>
+            </div>
+            
+            <!-- 搜索逻辑信息 -->
+            <div class="search-info" th:if="${keywordCount > 1}">
+                <span th:if="${useAndLogic}">
+                    <i class="bi bi-check-circle-fill text-success"></i> 
+                    当前使用 <strong>AND 逻辑</strong>：必须包含所有关键词
+                </span>
+                <span th:if="${!useAndLogic}">
+                    <i class="bi bi-circle-fill text-info"></i> 
+                    当前使用 <strong>OR 逻辑</strong>：包含任意一个关键词即可
+                </span>
+            </div>
+            
+            <p class="mb-4" th:if="${resultCount != null}">
                 共找到 <strong th:text="${resultCount}">0</strong> 部电影
             </p>
             
@@ -146,10 +246,28 @@
                     <span class="input-group-text bg-transparent border-0">
                         <i class="bi bi-search"></i>
                     </span>
-                    <input type="text" class="form-control" name="keyword" placeholder="搜索电影、导演、演员..." th:value="${searchQuery}">
+                    <input type="text" class="form-control" name="keyword" placeholder="搜索电影、导演、演员... (多个关键词用空格分隔)" th:value="${searchQuery}">
                     <button class="btn btn-light" type="submit">
                         搜索
                     </button>
+                </div>
+                
+                <!-- 搜索逻辑选择 -->
+                <div class="search-logic-section" th:if="${searchQuery != ''}">
+                    <div class="logic-tooltip" data-tooltip="包含任意一个关键词即可">
+                        <button type="submit" name="searchLogic" value="or" 
+                                class="search-logic-btn" 
+                                th:classappend="${!useAndLogic} ? 'active' : ''">
+                            <i class="bi bi-circle"></i> OR 逻辑
+                        </button>
+                    </div>
+                    <div class="logic-tooltip" data-tooltip="必须包含所有关键词">
+                        <button type="submit" name="searchLogic" value="and" 
+                                class="search-logic-btn" 
+                                th:classappend="${useAndLogic} ? 'active' : ''">
+                            <i class="bi bi-check-circle"></i> AND 逻辑
+                        </button>
+                    </div>
                 </div>
             </form>
             

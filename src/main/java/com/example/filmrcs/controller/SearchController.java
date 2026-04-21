@@ -29,18 +29,20 @@ public class SearchController {
             @RequestParam(value = "genre", required = false) String genre,
             @RequestParam(value = "actors", required = false) String actors,
             @RequestParam(value = "type", required = false) String searchType,
+            @RequestParam(value = "searchLogic", required = false, defaultValue = "or") String searchLogic,
             Model model) {
         
         List<Movie> movies;
         String searchQuery = "";
         boolean isAdvancedSearch = false;
+        boolean useAndLogic = "and".equalsIgnoreCase(searchLogic);
         
         if (StringUtils.hasText(searchType) && "advanced".equals(searchType)) {
             movies = movieService.advancedSearch(title, director, genre, actors);
             isAdvancedSearch = true;
             searchQuery = buildAdvancedSearchQuery(title, director, genre, actors);
         } else if (StringUtils.hasText(keyword)) {
-            movies = movieService.searchByKeyword(keyword);
+            movies = movieService.searchByMultipleKeywords(keyword, useAndLogic);
             searchQuery = keyword.trim();
         } else if (StringUtils.hasText(title)) {
             movies = movieService.searchByTitle(title);
@@ -59,6 +61,7 @@ public class SearchController {
         }
         
         List<String> allGenres = movieService.getAllGenres();
+        List<String> keywordList = movieService.splitKeywords(keyword);
         
         model.addAttribute("movies", movies);
         model.addAttribute("searchQuery", searchQuery);
@@ -69,6 +72,10 @@ public class SearchController {
         model.addAttribute("actors", actors);
         model.addAttribute("allGenres", allGenres);
         model.addAttribute("resultCount", movies.size());
+        model.addAttribute("searchLogic", searchLogic);
+        model.addAttribute("useAndLogic", useAndLogic);
+        model.addAttribute("keywordCount", keywordList.size());
+        model.addAttribute("keywords", keywordList);
         
         return "search";
     }
