@@ -41,6 +41,8 @@
                             <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/want-to-watch"><i class="bi bi-bookmark-heart"></i> 想看</a></li>
+                            <li><a class="dropdown-item" href="/watched"><i class="bi bi-check-circle-fill"></i> 已看</a></li>
                             <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-receipt"></i> 我的订单</a></li>
                             <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
                             <li><hr class="dropdown-divider"></li>
@@ -131,13 +133,33 @@
                     </div>
                 </div>
 
-                <div class="d-flex gap-3">
+                <div class="d-flex flex-wrap gap-3">
                     <a href="/" class="btn btn-outline-primary btn-lg">
                         ← 返回首页
                     </a>
-                    <button class="btn btn-primary btn-lg" onclick="alert('收藏功能开发中...')">
-                        ❤️ 收藏电影
-                    </button>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/ticket/movie/{id}(id=${movie.id})}" class="btn btn-success btn-lg">
+                        <i class="bi bi-ticket-perforated"></i> 立即购票
+                    </a>
+                    <form th:if="${isWatched != null and isWatched}" sec:authorize="isAuthenticated()" style="display: inline;">
+                        <button type="button" class="btn btn-outline-success btn-lg" disabled>
+                            <i class="bi bi-check-circle-fill"></i> 已看
+                        </button>
+                    </form>
+                    <form th:if="${isWantToWatch != null and !isWantToWatch and (isWatched == null or !isWatched)}" sec:authorize="isAuthenticated()" th:action="@{/want-to-watch/{id}(id=${movie.id})}" method="post" style="display: inline;">
+                        <input type="hidden" name="redirect" th:value="'/movie/' + ${movie.id}">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-bookmark-heart"></i> 想看
+                        </button>
+                    </form>
+                    <form th:if="${isWantToWatch != null and isWantToWatch}" sec:authorize="isAuthenticated()" th:action="@{/remove-want-to-watch/{id}(id=${movie.id})}" method="post" style="display: inline;">
+                        <input type="hidden" name="redirect" th:value="'/movie/' + ${movie.id}">
+                        <button type="submit" class="btn btn-outline-warning btn-lg">
+                            <i class="bi bi-bookmark-x"></i> 取消想看
+                        </button>
+                    </form>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-success btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> 登录购票
+                    </a>
                 </div>
             </div>
         </div>
