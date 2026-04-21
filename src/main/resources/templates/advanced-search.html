@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级搜索 - 电影介绍</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .advanced-search-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3rem 0;
+            margin-top: 70px;
+            color: white;
+        }
+        
+        .search-form-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-top: -50px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .reset-btn {
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .quick-search-tags {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .quick-tag {
+            display: inline-block;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            margin: 0.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #495057;
+        }
+        
+        .quick-tag:hover {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+        
+        .search-tips {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .search-tips h5 {
+            color: #495057;
+            margin-bottom: 1rem;
+        }
+        
+        .search-tips ul {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        
+        .search-tips li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎬</span>
+                <span class="brand-text">电影介绍</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door-fill"></i> 首页
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/footprints">
+                            <i class="bi bi-clock-history"></i> 足迹
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/ticket/my-orders">
+                            <i class="bi bi-receipt"></i> 我的订单
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-receipt"></i> 我的订单</a></li>
+                            <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 高级搜索头部 -->
+    <header class="advanced-search-header">
+        <div class="container text-center">
+            <h1 class="mb-3">
+                <i class="bi bi-sliders"></i> 高级搜索
+            </h1>
+            <p class="mb-0">通过多个条件精确查找您喜欢的电影</p>
+        </div>
+    </header>
+
+    <div class="container main-container">
+        <!-- 搜索表单卡片 -->
+        <div class="search-form-card">
+            <form action="/search" method="get">
+                <input type="hidden" name="type" value="advanced">
+                
+                <div class="row g-4">
+                    <!-- 片名 -->
+                    <div class="col-md-6">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-film"></i> 电影名称
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="输入电影名称...">
+                    </div>
+                    
+                    <!-- 导演 -->
+                    <div class="col-md-6">
+                        <label for="director" class="form-label">
+                            <i class="bi bi-person-badge"></i> 导演
+                        </label>
+                        <input type="text" class="form-control" id="director" name="director" placeholder="输入导演姓名...">
+                    </div>
+                    
+                    <!-- 类型 -->
+                    <div class="col-md-6">
+                        <label for="genre" class="form-label">
+                            <i class="bi bi-tags"></i> 电影类型
+                        </label>
+                        <select class="form-select" id="genre" name="genre">
+                            <option value="">全部类型</option>
+                            <option th:each="g : ${allGenres}" th:value="${g}" th:text="${g}">类型</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 演员 -->
+                    <div class="col-md-6">
+                        <label for="actors" class="form-label">
+                            <i class="bi bi-people"></i> 演员
+                        </label>
+                        <input type="text" class="form-control" id="actors" name="actors" placeholder="输入演员姓名...">
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary search-btn text-white">
+                        <i class="bi bi-search"></i> 开始搜索
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary reset-btn">
+                        <i class="bi bi-arrow-counterclockwise"></i> 重置条件
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 快速搜索标签 -->
+        <div class="quick-search-tags" th:if="${allGenres != null and #lists.size(allGenres) > 0}">
+            <h5 class="mb-3">
+                <i class="bi bi-lightning-charge"></i> 快速搜索
+            </h5>
+            <p class="text-muted mb-3">点击以下类型快速搜索相关电影</p>
+            <div>
+                <a th:each="g : ${allGenres}" th:href="@{/search(genre=${g})}" class="quick-tag" th:text="${g}">类型</a>
+            </div>
+        </div>
+        
+        <!-- 搜索提示 -->
+        <div class="search-tips">
+            <h5>
+                <i class="bi bi-info-circle"></i> 搜索提示
+            </h5>
+            <ul>
+                <li><strong>关键词搜索：</strong>在首页搜索框输入关键词，可同时搜索电影名称、导演、演员、类型和简介</li>
+                <li><strong>模糊匹配：</strong>所有搜索都支持模糊匹配，例如输入"李"可以找到"李安"、"李连杰"等</li>
+                <li><strong>组合搜索：</strong>使用高级搜索可以同时设置多个条件，系统会返回满足所有条件的电影</li>
+                <li><strong>大小写不敏感：</strong>搜索时不区分大小写，输入"action"或"Action"效果相同</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 电影介绍网站. 保留所有权利.</p>
+            <p class="text-muted small mb-0">发现精彩，享受电影</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

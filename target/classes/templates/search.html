@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'搜索结果 - ' + ${searchQuery} + ' - 电影介绍'">搜索结果 - 电影介绍</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .search-result-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3rem 0;
+            margin-top: 70px;
+            color: white;
+        }
+        
+        .search-form-inline {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-logic-section {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .search-logic-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .search-logic-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .search-logic-btn.active {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .keyword-tags {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .keyword-tag {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .keyword-tag .badge {
+            background-color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+        }
+        
+        .search-info {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .no-results-icon {
+            font-size: 5rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+        
+        .search-suggestions {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .suggestion-tag {
+            display: inline-block;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            margin: 0.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #495057;
+        }
+        
+        .suggestion-tag:hover {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+        
+        .advanced-search-link {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+        
+        .advanced-search-link:hover {
+            color: white;
+        }
+        
+        .logic-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .logic-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            margin-bottom: 5px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎬</span>
+                <span class="brand-text">电影介绍</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door-fill"></i> 首页
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/footprints">
+                            <i class="bi bi-clock-history"></i> 足迹
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/ticket/my-orders">
+                            <i class="bi bi-receipt"></i> 我的订单
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-receipt"></i> 我的订单</a></li>
+                            <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 搜索结果头部 -->
+    <header class="search-result-header">
+        <div class="container text-center">
+            <h1 class="mb-3">
+                <i class="bi bi-search"></i> 搜索结果
+            </h1>
+            <p class="mb-4" th:if="${searchQuery != ''}">
+                关于 "<strong th:text="${searchQuery}">搜索关键词</strong>" 的搜索结果
+            </p>
+            <p class="mb-4" th:if="${searchQuery == ''}">
+                请输入关键词进行搜索
+            </p>
+            
+            <!-- 多关键字显示 -->
+            <div class="keyword-tags" th:if="${keywordCount > 0}">
+                <span class="search-info">识别到 <strong th:text="${keywordCount}">0</strong> 个关键词：</span>
+                <span th:each="kw, iter : ${keywords}" class="keyword-tag">
+                    <span th:text="${kw}">关键词</span>
+                    <span class="badge" th:text="${iter.count}">1</span>
+                </span>
+            </div>
+            
+            <!-- 搜索逻辑信息 -->
+            <div class="search-info" th:if="${keywordCount > 1}">
+                <span th:if="${useAndLogic}">
+                    <i class="bi bi-check-circle-fill text-success"></i> 
+                    当前使用 <strong>AND 逻辑</strong>：必须包含所有关键词
+                </span>
+                <span th:if="${!useAndLogic}">
+                    <i class="bi bi-circle-fill text-info"></i> 
+                    当前使用 <strong>OR 逻辑</strong>：包含任意一个关键词即可
+                </span>
+            </div>
+            
+            <p class="mb-4" th:if="${resultCount != null}">
+                共找到 <strong th:text="${resultCount}">0</strong> 部电影
+            </p>
+            
+            <!-- 搜索表单 -->
+            <form class="search-form-inline" id="searchForm" action="/search" method="get">
+                <input type="hidden" name="searchLogic" id="searchLogicInput" th:value="${searchLogic}">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-transparent border-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" class="form-control" name="keyword" placeholder="搜索电影、导演、演员... (多个关键词用空格分隔)" th:value="${searchQuery}">
+                    <button class="btn btn-light" type="submit">
+                        搜索
+                    </button>
+                </div>
+                
+                <!-- 搜索逻辑选择 -->
+                <div class="search-logic-section" th:if="${searchQuery != ''}">
+                    <div class="logic-tooltip" data-tooltip="包含任意一个关键词即可">
+                        <button type="button" 
+                                class="search-logic-btn" 
+                                th:classappend="${!useAndLogic} ? 'active' : ''"
+                                onclick="switchSearchLogic('or')">
+                            <i class="bi bi-circle"></i> OR 逻辑
+                        </button>
+                    </div>
+                    <div class="logic-tooltip" data-tooltip="必须包含所有关键词">
+                        <button type="button" 
+                                class="search-logic-btn" 
+                                th:classappend="${useAndLogic} ? 'active' : ''"
+                                onclick="switchSearchLogic('and')">
+                            <i class="bi bi-check-circle"></i> AND 逻辑
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <p class="mt-3">
+                <a href="/advanced-search" class="advanced-search-link">
+                    <i class="bi bi-sliders"></i> 高级搜索
+                </a>
+            </p>
+        </div>
+    </header>
+
+    <div class="container main-container">
+        
+        <!-- 搜索结果列表 -->
+        <section class="mb-5" th:if="${movies != null and #lists.size(movies) > 0}">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <span class="badge bg-primary me-2">搜索结果</span>找到 <span th:text="${resultCount}">0</span> 部电影
+                </h2>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+                <div class="col" th:each="movie : ${movies}">
+                    <div class="card movie-card h-100 shadow-sm">
+                        <a th:href="@{/movie/{id}(id=${movie.id})}">
+                            <img th:src="${movie.imageUrl}" class="card-img-top" alt="电影海报" style="height: 280px; object-fit: cover;">
+                        </a>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">
+                                <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
+                            </h5>
+                            <div class="mb-2">
+                                <span class="badge bg-secondary me-1" th:text="${movie.genre}">类型</span>
+                                <span class="text-warning">
+                                    <small>★ <span th:text="${movie.rating}">0</span></small>
+                                </span>
+                            </div>
+                            <p class="card-text text-muted small flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" th:text="${movie.description}">
+                                电影简介...
+                            </p>
+                            <div class="mt-auto">
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                                    <a sec:authorize="isAuthenticated()" th:href="@{/ticket/movie/{id}(id=${movie.id})}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 立即购票
+                                    </a>
+                                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 登录购票
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 无搜索结果 -->
+        <section class="mb-5" th:if="${movies == null or #lists.size(movies) == 0}">
+            <div class="no-results">
+                <div class="no-results-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="text-muted mb-3">没有找到相关电影</h3>
+                <p class="text-muted mb-4">请尝试使用其他关键词搜索</p>
+                
+                <!-- 搜索建议 -->
+                <div class="search-suggestions" th:if="${allGenres != null and #lists.size(allGenres) > 0}">
+                    <h5 class="mb-3">热门类型推荐</h5>
+                    <div>
+                        <a th:each="g : ${allGenres}" th:href="@{/search(genre=${g})}" class="suggestion-tag" th:text="${g}">类型</a>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <p class="text-muted">或者试试</p>
+                    <div class="mt-2">
+                        <a href="/" class="btn btn-primary me-2">
+                            <i class="bi bi-house-door"></i> 返回首页
+                        </a>
+                        <a href="/advanced-search" class="btn btn-outline-secondary">
+                            <i class="bi bi-sliders"></i> 高级搜索
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 电影介绍网站. 保留所有权利.</p>
+            <p class="text-muted small mb-0">发现精彩，享受电影</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        function switchSearchLogic(logic) {
+            var searchLogicInput = document.getElementById('searchLogicInput');
+            if (searchLogicInput) {
+                searchLogicInput.value = logic;
+            }
+            var searchForm = document.getElementById('searchForm');
+            if (searchForm) {
+                searchForm.submit();
+            }
+        }
+    </script>
+</body>
+</html>
