@@ -1,1 +1,16 @@
+com\example\filmrcs\service\UserService.class
+com\example\filmrcs\config\PasswordConfig.class
+com\example\filmrcs\entity\Movie.class
+com\example\filmrcs\repository\FootprintRepository.class
+com\example\filmrcs\entity\Footprint.class
+com\example\filmrcs\repository\UserRepository.class
+com\example\filmrcs\config\DataInitializer.class
+com\example\filmrcs\service\MovieService.class
+com\example\filmrcs\config\SecurityConfig.class
+com\example\filmrcs\controller\AuthController.class
 com\example\filmrcs\repository\MovieRepository.class
+com\example\filmrcs\service\FootprintService.class
+com\example\filmrcs\entity\User.class
+com\example\filmrcs\controller\MovieController.class
+com\example\filmrcs\controller\FootprintController.class
+com\example\filmrcs\FilmRcsApplication.class
