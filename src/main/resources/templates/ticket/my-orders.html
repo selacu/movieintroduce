@@ -158,19 +158,19 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">
                     全部订单
-                    <span class="order-count" th:text="${#lists.size(orders)}">0</span>
+                    <span class="order-count" th:text="${orders != null ? #lists.size(orders) : 0}">0</span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
                     待支付
-                    <span class="order-count" th:text="${#lists.size(pendingOrders)}">0</span>
+                    <span class="order-count" th:text="${pendingOrders != null ? #lists.size(pendingOrders) : 0}">0</span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="paid-tab" data-bs-toggle="tab" data-bs-target="#paid" type="button" role="tab">
                     已支付
-                    <span class="order-count" th:text="${#lists.size(paidOrders)}">0</span>
+                    <span class="order-count" th:text="${paidOrders != null ? #lists.size(paidOrders) : 0}">0</span>
                 </button>
             </li>
         </ul>
