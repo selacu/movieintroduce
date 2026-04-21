@@ -19,6 +19,8 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
     
     List<Movie> findTop20ByIsHotTrueOrderByRatingDesc();
     
+    List<Movie> findTop20ByOrderByRatingDesc();
+    
     List<Movie> findByTitleContainingIgnoreCaseOrderByCreatedAtDesc(String title);
     
     List<Movie> findByDirectorContainingIgnoreCaseOrderByCreatedAtDesc(String director);

@@ -29,4 +29,10 @@ public interface UserMovieRepository extends JpaRepository<UserMovie, Long> {
     List<Long> findMovieIdsByUsernameAndStatus(@Param("username") String username, @Param("status") UserMovie.WatchStatus status);
 
     Optional<UserMovie> findByUserAndMovie(User user, Movie movie);
+
+    @Query("SELECT AVG(um.rating) FROM UserMovie um WHERE um.movie.id = :movieId AND um.rating IS NOT NULL")
+    Double calculateAverageRating(@Param("movieId") Long movieId);
+
+    @Query("SELECT um FROM UserMovie um WHERE um.movie.id = :movieId AND um.rating IS NOT NULL")
+    List<UserMovie> findRatingsByMovieId(@Param("movieId") Long movieId);
 }

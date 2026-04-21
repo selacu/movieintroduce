@@ -25,6 +25,8 @@ public class UserMovie {
     @Enumerated(EnumType.STRING)
     private WatchStatus status;
 
+    private Integer rating; // 1-10评分
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

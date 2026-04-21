@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
@@ -41,9 +43,13 @@ public class MovieController {
     public String index(Model model) {
         List<Movie> latestMovies = movieService.getLatestMovies();
         List<Movie> hotMovies = movieService.getHotMovies();
+        List<Movie> top5HotMovies = movieService.getTop5HotMoviesRanking();
+        List<Movie> top5LatestMovies = movieService.getTop5LatestMoviesRanking();
         
         model.addAttribute("latestMovies", latestMovies);
         model.addAttribute("hotMovies", hotMovies);
+        model.addAttribute("top5HotMovies", top5HotMovies);
+        model.addAttribute("top5LatestMovies", top5LatestMovies);
         
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && 
@@ -73,11 +79,42 @@ public class MovieController {
             String username = authentication.getName();
             boolean isWantToWatch = userMovieService.isWantToWatch(username, id);
             boolean isWatched = userMovieService.isWatched(username, id);
+            Optional<Integer> userRating = userMovieService.getUserRating(username, id);
             model.addAttribute("isWantToWatch", isWantToWatch);
             model.addAttribute("isWatched", isWatched);
+            model.addAttribute("userRating", userRating.orElse(0));
+        } else {
+            model.addAttribute("userRating", 0);
         }
         
         return "detail";
+    }
+
+    @PostMapping("/movie/{id}/rate")
+    public String rateMovie(@PathVariable Long id, @RequestParam int rating, Model model) {
+        Movie movie = movieService.getMovieById(id)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "电影不存在"));
+        
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() && 
+            !"anonymousUser".equals(authentication.getName())) {
+            String username = authentication.getName();
+            Optional<User> userOptional = userService.findByUsername(username);
+            userOptional.ifPresent(user -> userMovieService.rateMovie(user, movie, rating));
+        }
+        
+        return "redirect:/movie/" + id;
+    }
+
+    @GetMapping("/ranking")
+    public String ranking(Model model) {
+        List<Movie> hotMoviesRanking = movieService.getHotMoviesRanking();
+        List<Movie> latestMoviesRanking = movieService.getLatestMoviesRanking();
+        
+        model.addAttribute("hotMoviesRanking", hotMoviesRanking);
+        model.addAttribute("latestMoviesRanking", latestMoviesRanking);
+        
+        return "ranking";
     }
 
     private void recordFootprint(Movie movie) {

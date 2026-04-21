@@ -83,6 +83,46 @@ public class UserMovieService {
         }
     }
 
+    @Transactional
+    public void rateMovie(User user, Movie movie, int rating) {
+        if (rating < 1 || rating > 10) {
+            throw new IllegalArgumentException("评分必须在1-10之间");
+        }
+
+        Optional<UserMovie> existing = userMovieRepository.findByUserAndMovie(user, movie);
+        
+        if (existing.isPresent()) {
+            UserMovie userMovie = existing.get();
+            userMovie.setRating(rating);
+            userMovieRepository.save(userMovie);
+        } else {
+            UserMovie userMovie = new UserMovie();
+            userMovie.setUser(user);
+            userMovie.setMovie(movie);
+            userMovie.setStatus(UserMovie.WatchStatus.WATCHED);
+            userMovie.setRating(rating);
+            userMovieRepository.save(userMovie);
+        }
+
+        updateMovieAverageRating(movie);
+    }
+
+    @Transactional
+    public void updateMovieAverageRating(Movie movie) {
+        Double averageRating = userMovieRepository.calculateAverageRating(movie.getId());
+        movie.setRating(averageRating);
+        movieRepository.save(movie);
+    }
+
+    public Optional<Integer> getUserRating(String username, Long movieId) {
+        Optional<UserMovie> userMovie = userMovieRepository.findByUsernameAndMovieId(username, movieId);
+        return userMovie.map(UserMovie::getRating);
+    }
+
+    public Double getMovieAverageRating(Long movieId) {
+        return userMovieRepository.calculateAverageRating(movieId);
+    }
+
     public Page<UserMovie> getWantToWatchMovies(String username, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return userMovieRepository.findByUsernameAndStatusWithMovie(username, UserMovie.WatchStatus.WANT_TO_WATCH, pageable);

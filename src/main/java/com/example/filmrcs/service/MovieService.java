@@ -41,6 +41,24 @@ public class MovieService {
         return movieRepository.findTop20ByIsHotTrueOrderByRatingDesc();
     }
 
+    public List<Movie> getHotMoviesRanking() {
+        return movieRepository.findTop20ByIsHotTrueOrderByRatingDesc();
+    }
+
+    public List<Movie> getLatestMoviesRanking() {
+        return movieRepository.findTop20ByOrderByRatingDesc();
+    }
+
+    public List<Movie> getTop5HotMoviesRanking() {
+        List<Movie> hotMovies = movieRepository.findTop20ByIsHotTrueOrderByRatingDesc();
+        return hotMovies.stream().limit(5).collect(Collectors.toList());
+    }
+
+    public List<Movie> getTop5LatestMoviesRanking() {
+        List<Movie> latestMovies = movieRepository.findTop20ByOrderByRatingDesc();
+        return latestMovies.stream().limit(5).collect(Collectors.toList());
+    }
+
     @Transactional
     public Movie saveMovie(Movie movie) {
         return movieRepository.save(movie);
