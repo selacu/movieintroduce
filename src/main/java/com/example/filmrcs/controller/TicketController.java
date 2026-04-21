@@ -183,7 +183,21 @@ public class TicketController {
         }
         
         List<Order> orders = orderService.getOrdersByUser(userOptional.get());
+        
+        List<Order> pendingOrders = new ArrayList<>();
+        List<Order> paidOrders = new ArrayList<>();
+        
+        for (Order order : orders) {
+            if ("PENDING".equals(order.getStatus())) {
+                pendingOrders.add(order);
+            } else if ("PAID".equals(order.getStatus())) {
+                paidOrders.add(order);
+            }
+        }
+        
         model.addAttribute("orders", orders);
+        model.addAttribute("pendingOrders", pendingOrders);
+        model.addAttribute("paidOrders", paidOrders);
         
         return "ticket/my-orders";
     }
