@@ -228,7 +228,8 @@
                                     <div class="flex-grow-1">
                                         <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
                                         <div class="text-warning small">
-                                            <i class="bi bi-star-fill"></i> <span th:text="${movie.rating?number:0?string('#.##')}">0.00</span>
+                                            <i class="bi bi-star-fill"></i> 
+                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
                                         </div>
                                     </div>
                                 </div>
@@ -249,7 +250,8 @@
                                     <div class="flex-grow-1">
                                         <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
                                         <div class="text-warning small">
-                                            <i class="bi bi-star-fill"></i> <span th:text="${movie.rating?number:0?string('#.##')}">0.00</span>
+                                            <i class="bi bi-star-fill"></i> 
+                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
                                         </div>
                                     </div>
                                 </div>
