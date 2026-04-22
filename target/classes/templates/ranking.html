@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影排行榜 - FilmRCS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="bg-dark text-white py-3">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-film fs-1 me-2"></i>
+                    <h1 class="fs-3 mb-0">FilmRCS</h1>
+                </div>
+                <nav>
+                    <ul class="nav">
+                        <li class="nav-item"><a href="/" class="nav-link text-white">首页</a></li>
+                        <li class="nav-item"><a href="/ranking" class="nav-link text-white active">排行榜</a></li>
+                        <li class="nav-item"><a href="/advanced-search" class="nav-link text-white">高级搜索</a></li>
+                        <li class="nav-item dropdown">
+                            <a href="#" class="nav-link dropdown-toggle text-white" data-bs-toggle="dropdown">我的</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/user-movies?status=WANT_TO_WATCH"><i class="bi bi-bookmark-heart"></i> 想看</a></li>
+                                <li><a class="dropdown-item" href="/user-movies?status=WATCHED"><i class="bi bi-check-circle"></i> 已看</a></li>
+                                <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 足迹</a></li>
+                                <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-ticket-detailed"></i> 我的订单</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right"></i> 退出登录</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container py-5">
+        <h2 class="mb-4">电影排行榜</h2>
+        
+        <div class="mb-6">
+            <h3 class="mb-3">热门电影排行榜</h3>
+            <div class="row">
+                <#list hotMoviesRanking as movie>
+                    <div class="col-md-3 mb-4">
+                        <div class="card">
+                            <img src="${movie.imageUrl}" class="card-img-top" alt="${movie.title}">
+                            <div class="card-body">
+                                <h5 class="card-title">${movie.title}</h5>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-warning"><i class="bi bi-star-fill"></i> ${movie.rating?number:0?string("#.##")}</span>
+                                    <a href="/movie/${movie.id}" class="btn btn-primary btn-sm">详情</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </#list>
+            </div>
+        </div>
+        
+        <div class="mb-6">
+            <h3 class="mb-3">最新电影排行榜</h3>
+            <div class="row">
+                <#list latestMoviesRanking as movie>
+                    <div class="col-md-3 mb-4">
+                        <div class="card">
+                            <img src="${movie.imageUrl}" class="card-img-top" alt="${movie.title}">
+                            <div class="card-body">
+                                <h5 class="card-title">${movie.title}</h5>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-warning"><i class="bi bi-star-fill"></i> ${movie.rating?number:0?string("#.##")}</span>
+                                    <a href="/movie/${movie.id}" class="btn btn-primary btn-sm">详情</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </#list>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-3">
+        <div class="container text-center">
+            <p class="mb-0">© 2024 FilmRCS. 保留所有权利。</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
