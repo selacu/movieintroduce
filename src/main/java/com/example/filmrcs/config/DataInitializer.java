@@ -1,12 +1,17 @@
 package com.example.filmrcs.config;
 
+import com.example.filmrcs.entity.Cinema;
 import com.example.filmrcs.entity.Movie;
+import com.example.filmrcs.entity.Showtime;
+import com.example.filmrcs.service.CinemaService;
 import com.example.filmrcs.service.MovieService;
+import com.example.filmrcs.service.ShowtimeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,10 +19,14 @@ import java.util.List;
 public class DataInitializer implements CommandLineRunner {
 
     private final MovieService movieService;
+    private final CinemaService cinemaService;
+    private final ShowtimeService showtimeService;
 
     @Autowired
-    public DataInitializer(MovieService movieService) {
+    public DataInitializer(MovieService movieService, CinemaService cinemaService, ShowtimeService showtimeService) {
         this.movieService = movieService;
+        this.cinemaService = cinemaService;
+        this.showtimeService = showtimeService;
     }
 
     @Override
@@ -29,6 +38,111 @@ public class DataInitializer implements CommandLineRunner {
             movieService.saveAllMovies(movies);
             System.out.println("已初始化 " + movies.size() + " 部电影数据");
         }
+
+        if (cinemaService.countCinemas() == 0) {
+            List<Cinema> cinemas = createCinemas();
+            cinemaService.saveAllCinemas(cinemas);
+            System.out.println("已初始化 " + cinemas.size() + " 家影院数据");
+
+            List<Movie> allMovies = movieService.getLatestMovies();
+            List<Showtime> showtimes = createShowtimes(allMovies, cinemas);
+            showtimeService.saveAllShowtimes(showtimes);
+            System.out.println("已初始化 " + showtimes.size() + " 条排片数据");
+        }
+    }
+
+    private List<Cinema> createCinemas() {
+        List<Cinema> cinemas = new ArrayList<>();
+
+        String[] names = {
+            "万达影城（市中心店）", "CGV影城（万达广场店）", "中影国际影城（国贸店）",
+            "金逸影城（大悦城店）", "大地影院（华联店）", "星美国际影城（时代广场店）",
+            "百老汇影城（万象城店）", "保利国际影城（星光天地店）"
+        };
+
+        String[] addresses = {
+            "北京市朝阳区建国路88号万达广场", "北京市海淀区中关村大街19号新中关购物中心",
+            "北京市西城区西单北大街133号", "北京市东城区崇文门外大街18号国瑞城",
+            "北京市丰台区丰台北路18号", "北京市朝阳区建国路87号",
+            "北京市朝阳区建国路89号", "北京市朝阳区建国路91号"
+        };
+
+        String[] phones = {
+            "010-12345678", "010-23456789", "010-34567890", "010-45678901",
+            "010-56789012", "010-67890123", "010-78901234", "010-89012345"
+        };
+
+        String[] descriptions = {
+            "豪华IMAX厅，4K激光放映，舒适座椅", "杜比全景声，豪华VIP厅，情侣座",
+            "位于市中心，交通便利，最新设备", "IMAX 3D，VIP休息室，美食广场",
+            "经济实惠，优质服务，舒适观影体验", "豪华座椅，杜比音效，巨幕放映",
+            "高端影院，VIP服务，美食餐饮", "激光IMAX，4K杜比，豪华VIP体验"
+        };
+
+        for (int i = 0; i < 8; i++) {
+            Cinema cinema = new Cinema();
+            cinema.setName(names[i]);
+            cinema.setAddress(addresses[i]);
+            cinema.setPhone(phones[i]);
+            cinema.setDescription(descriptions[i]);
+            cinema.setTotalHalls(6 + (i % 4));
+            cinemas.add(cinema);
+        }
+
+        return cinemas;
+    }
+
+    private List<Showtime> createShowtimes(List<Movie> movies, List<Cinema> cinemas) {
+        List<Showtime> showtimes = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+
+        LocalTime[] startTimes = {
+            LocalTime.of(9, 30), LocalTime.of(11, 0), LocalTime.of(12, 30),
+            LocalTime.of(14, 0), LocalTime.of(15, 30), LocalTime.of(17, 0),
+            LocalTime.of(18, 30), LocalTime.of(20, 0), LocalTime.of(21, 30),
+            LocalTime.of(23, 0)
+        };
+
+        String[] hallNames = {
+            "1号激光厅", "2号IMAX厅", "3号杜比全景声厅",
+            "4号VIP厅", "5号普通厅", "6号情侣厅"
+        };
+
+        String[] languages = {"国语", "英语", "原版"};
+        String[] dimensions = {"2D", "3D", "IMAX 3D"};
+        double[] basePrices = {35.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 80.0, 90.0, 100.0};
+
+        for (int movieIdx = 0; movieIdx < Math.min(10, movies.size()); movieIdx++) {
+            Movie movie = movies.get(movieIdx);
+
+            for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
+                LocalDate date = today.plusDays(dayOffset);
+
+                for (int cinemaIdx = 0; cinemaIdx < Math.min(4, cinemas.size()); cinemaIdx++) {
+                    Cinema cinema = cinemas.get(cinemaIdx);
+
+                    int showCount = 4 + (movieIdx + cinemaIdx) % 4;
+                    for (int s = 0; s < showCount; s++) {
+                        Showtime showtime = new Showtime();
+                        showtime.setMovie(movie);
+                        showtime.setCinema(cinema);
+                        showtime.setDate(date);
+                        showtime.setStartTime(startTimes[(s + movieIdx + cinemaIdx) % startTimes.length]);
+                        showtime.setEndTime(showtime.getStartTime().plusMinutes(movie.getDuration()));
+                        showtime.setHallName(hallNames[(s + movieIdx) % hallNames.length]);
+                        showtime.setPrice(basePrices[(movieIdx + cinemaIdx + dayOffset) % basePrices.length]);
+                        showtime.setTotalSeats(100);
+                        showtime.setAvailableSeats(70 + (int)(Math.random() * 30));
+                        showtime.setLanguage(languages[(movieIdx + dayOffset) % languages.length]);
+                        showtime.setDimension(dimensions[(cinemaIdx + s) % dimensions.length]);
+
+                        showtimes.add(showtime);
+                    }
+                }
+            }
+        }
+
+        return showtimes;
     }
 
     private List<Movie> createLatestMovies() {
