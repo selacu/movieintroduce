@@ -21,13 +21,13 @@ public class User {
     @Column(nullable = false)
     private Boolean enabled = true;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "DOUBLE DEFAULT 0.0")
     private Double balance = 0.0;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "INTEGER DEFAULT 0")
     private Integer freeTickets = 0;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "INTEGER DEFAULT 0")
     private Integer lotteryCount = 0;
 
     @Column(nullable = false, updatable = false)

@@ -62,6 +62,9 @@ public class UserService implements UserDetailsService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(password));
         user.setEnabled(true);
+        user.setBalance(0.0);
+        user.setFreeTickets(0);
+        user.setLotteryCount(0);
         
         try {
             return userRepository.save(user);
