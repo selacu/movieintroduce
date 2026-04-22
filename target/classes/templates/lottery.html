@@ -498,16 +498,22 @@
         }
 
         function spin() {
-            if (isSpinning) return;
+            if (isSpinning) {
+                console.log('正在抽奖中，请等待...');
+                return;
+            }
             
             const spinBtn = document.getElementById('spinBtn');
             
             if (spinBtn.classList.contains('disabled')) {
+                console.log('按钮已禁用');
                 return;
             }
             
+            console.log('开始抽奖...');
             isSpinning = true;
             spinBtn.classList.add('disabled');
+            spinBtn.querySelector('.wheel-center-text').textContent = '抽奖中...';
             
             fetch('/lottery/spin', {
                 method: 'POST',
@@ -517,6 +523,7 @@
             })
             .then(response => response.json())
             .then(result => {
+                console.log('抽奖结果:', result);
                 if (result.success) {
                     const wheel = document.getElementById('wheel');
                     const targetIndex = result.segmentIndex;
@@ -531,20 +538,18 @@
                     setTimeout(() => {
                         showPrize(result);
                         isSpinning = false;
-                        
-                        updateUIAfterSpin();
                     }, 4500);
                 } else {
                     alert(result.message);
                     isSpinning = false;
-                    spinBtn.classList.remove('disabled');
+                    resetButtonState();
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
                 alert('抽奖失败，请稍后重试');
                 isSpinning = false;
-                spinBtn.classList.remove('disabled');
+                resetButtonState();
             });
         }
 
@@ -576,6 +581,22 @@
             }
         }
 
+        function resetButtonState() {
+            const spinBtn = document.getElementById('spinBtn');
+            const remainingCountEl = document.querySelector('.remaining-badge span');
+            
+            if (remainingCountEl && spinBtn) {
+                const remainingCount = parseInt(remainingCountEl.textContent);
+                if (remainingCount > 0) {
+                    spinBtn.classList.remove('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '开始抽奖';
+                } else {
+                    spinBtn.classList.add('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '次数已用完';
+                }
+            }
+        }
+
         function showPrize(result) {
             const modal = document.getElementById('prizeModal');
             const icon = document.getElementById('prizeIcon');
@@ -588,7 +609,7 @@
             if (result.prizeType === 'FREE_TICKET') {
                 icon.textContent = '🎫';
                 title.textContent = '恭喜获得免费电影票！';
-                desc.textContent = '您获得了1张免费电影票，可在购票时直接使用';
+                desc.textContent = '您获得了1张免费电影票，已存入您的账户。点击"立即使用"选择电影，购票时可直接抵扣。';
                 
                 const useBtn = document.createElement('a');
                 useBtn.href = '/';
@@ -603,7 +624,7 @@
                 const closeBtn = document.createElement('button');
                 closeBtn.className = 'close-modal-btn';
                 closeBtn.style.background = 'linear-gradient(135deg, #6c757d 0%, #495057 100%)';
-                closeBtn.textContent = '关闭';
+                closeBtn.textContent = '稍后使用';
                 closeBtn.onclick = function() {
                     closeModal(true);
                 };
@@ -611,7 +632,7 @@
             } else if (result.prizeType === 'FIVE_YUAN') {
                 icon.textContent = '💰';
                 title.textContent = '恭喜获得5元优惠券！';
-                desc.textContent = '您获得了5元优惠券，已存入您的账户余额，可在购票时抵扣';
+                desc.textContent = '您获得了5元优惠券，已存入您的账户余额。购票时可选择使用余额抵扣。';
                 
                 const closeBtn = document.createElement('button');
                 closeBtn.className = 'close-modal-btn';
@@ -623,7 +644,7 @@
             } else {
                 icon.textContent = '💵';
                 title.textContent = '恭喜获得1元优惠券！';
-                desc.textContent = '您获得了1元优惠券，已存入您的账户余额，可在购票时抵扣';
+                desc.textContent = '您获得了1元优惠券，已存入您的账户余额。购票时可选择使用余额抵扣。';
                 
                 const closeBtn = document.createElement('button');
                 closeBtn.className = 'close-modal-btn';
@@ -645,8 +666,12 @@
             }
         }
 
+        document.addEventListener('DOMContentLoaded', function() {
+            resetButtonState();
+            initWheel();
+        });
+        
         document.getElementById('spinBtn').addEventListener('click', spin);
-        initWheel();
     </script>
 </body>
 </html>
