@@ -106,10 +106,102 @@
 
     <div class="container main-container">
 
+        <!-- 电影排行榜 -->
+        <section class="mb-6">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <span class="badge bg-warning me-2"><i class="bi bi-trophy-fill"></i> 排行</span>电影排行榜
+                </h2>
+                <a href="/ranking" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-arrow-right"></i> 查看完整排行榜
+                </a>
+            </div>
+            <div class="row">
+                <!-- 热门电影排行榜 -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-lg border-warning border-2">
+                        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #ff6b6b, #feca57);">
+                            <h5 class="mb-0"><i class="bi bi-fire"></i> 热门电影排行榜 Top 5</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex align-items-center py-3" th:each="movie, status : ${top5HotMovies}">
+                                    <div class="me-3">
+                                        <span class="badge fs-6" 
+                                              th:classappend="${status.index < 3 ? 'bg-danger rounded-circle p-2' : 'bg-secondary rounded-circle p-2'}"
+                                              th:text="${status.index + 1}">1</span>
+                                    </div>
+                                    <div class="me-3">
+                                        <img th:src="${movie.imageUrl}" class="rounded shadow" 
+                                             style="width: 50px; height: 70px; object-fit: cover;" alt="电影海报">
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a th:href="@{/movie/{id}(id=${movie.id})}" 
+                                           class="text-decoration-none text-dark fw-bold" 
+                                           th:text="${movie.title}">电影标题</a>
+                                        <div class="mt-1">
+                                            <span class="badge bg-secondary me-1" th:text="${movie.genre}">类型</span>
+                                            <span class="text-warning small">
+                                                <i class="bi bi-star-fill"></i> 
+                                                <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 1) : '暂无'}">0.0</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div th:if="${status.index == 0}" class="text-warning fs-4">
+                                        <i class="bi bi-award-fill"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最新电影排行榜 -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-lg border-info border-2">
+                        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #54a0ff, #5f27cd);">
+                            <h5 class="mb-0"><i class="bi bi-stars"></i> 最新电影排行榜 Top 5</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex align-items-center py-3" th:each="movie, status : ${top5LatestMovies}">
+                                    <div class="me-3">
+                                        <span class="badge fs-6" 
+                                              th:classappend="${status.index < 3 ? 'bg-primary rounded-circle p-2' : 'bg-secondary rounded-circle p-2'}"
+                                              th:text="${status.index + 1}">1</span>
+                                    </div>
+                                    <div class="me-3">
+                                        <img th:src="${movie.imageUrl}" class="rounded shadow" 
+                                             style="width: 50px; height: 70px; object-fit: cover;" alt="电影海报">
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a th:href="@{/movie/{id}(id=${movie.id})}" 
+                                           class="text-decoration-none text-dark fw-bold" 
+                                           th:text="${movie.title}">电影标题</a>
+                                        <div class="mt-1">
+                                            <span class="badge bg-secondary me-1" th:text="${movie.genre}">类型</span>
+                                            <span class="text-warning small">
+                                                <i class="bi bi-star-fill"></i> 
+                                                <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 1) : '暂无'}">0.0</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div th:if="${status.index == 0}" class="text-primary fs-4">
+                                        <i class="bi bi-award-fill"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 最新电影 -->
         <section class="mb-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="section-title">
-                    <span class="badge bg-primary me-2">最新</span>最新电影
+                    <span class="badge bg-primary me-2"><i class="bi bi-film"></i> 最新</span>最新电影
                 </h2>
                 <small class="text-muted">共 <span th:text="${#lists.size(latestMovies)}">0</span> 部</small>
             </div>
@@ -149,10 +241,11 @@
             </div>
         </section>
 
+        <!-- 热门电影 -->
         <section class="mb-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="section-title">
-                    <span class="badge bg-danger me-2">热门</span>热门电影
+                    <span class="badge bg-danger me-2"><i class="bi bi-fire"></i> 热门</span>热门电影
                 </h2>
                 <small class="text-muted">共 <span th:text="${#lists.size(hotMovies)}">0</span> 部</small>
             </div>
@@ -199,61 +292,6 @@
                                     <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-warning btn-sm">
                                         <i class="bi bi-bookmark-heart"></i> 登录后想看
                                     </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="mb-5">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="section-title">
-                    <span class="badge bg-warning me-2">排行</span>电影排行榜
-                </h2>
-                <a href="/ranking" class="btn btn-outline-warning btn-sm">查看完整排行榜</a>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-4">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-warning text-dark">
-                            <h5 class="mb-0">热门电影排行榜</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="list-group">
-                                <div class="list-group-item d-flex align-items-center" th:each="movie, status : ${top5HotMovies}">
-                                    <span class="badge bg-warning text-dark me-3" th:text="${status.index + 1}">1</span>
-                                    <img th:src="${movie.imageUrl}" class="rounded me-3" style="width: 60px; height: 80px; object-fit: cover;" alt="电影海报">
-                                    <div class="flex-grow-1">
-                                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
-                                        <div class="text-warning small">
-                                            <i class="bi bi-star-fill"></i> 
-                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 mb-4">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-info text-white">
-                            <h5 class="mb-0">最新电影排行榜</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="list-group">
-                                <div class="list-group-item d-flex align-items-center" th:each="movie, status : ${top5LatestMovies}">
-                                    <span class="badge bg-info text-white me-3" th:text="${status.index + 1}">1</span>
-                                    <img th:src="${movie.imageUrl}" class="rounded me-3" style="width: 60px; height: 80px; object-fit: cover;" alt="电影海报">
-                                    <div class="flex-grow-1">
-                                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
-                                        <div class="text-warning small">
-                                            <i class="bi bi-star-fill"></i> 
-                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
