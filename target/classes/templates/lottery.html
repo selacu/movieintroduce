@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽奖赢电影票 - 电影介绍</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .lottery-container {
+            margin-top: 100px;
+        }
+        
+        .lottery-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .lottery-wheel-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+        }
+        
+        .wheel-wrapper {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        
+        .wheel svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(238, 90, 36, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .wheel-center:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(238, 90, 36, 0.7);
+        }
+        
+        .wheel-center.disabled {
+            background: linear-gradient(135deg, #999 0%, #666 100%);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .wheel-center.disabled:hover {
+            transform: translate(-50%, -50%);
+            box-shadow: none;
+        }
+        
+        .wheel-center-text {
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff6b6b;
+            z-index: 20;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+        
+        .user-info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .records-card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .records-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+        }
+        
+        .record-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .prize-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .prize-free {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        
+        .prize-five {
+            background: linear-gradient(135deg, #feca57 0%, #ff9f43 100%);
+            color: white;
+        }
+        
+        .prize-one {
+            background: linear-gradient(135deg, #48dbfb 0%, #0abde3 100%);
+            color: white;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .prize-modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            animation: modalPop 0.5s ease;
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .prize-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .prize-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .prize-desc {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .close-modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+        
+        .prize-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .remaining-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎬</span>
+                <span class="brand-text">电影介绍</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door-fill"></i> 首页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ranking">
+                            <i class="bi bi-trophy"></i> 排行榜
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/ticket/my-orders">
+                            <i class="bi bi-receipt"></i> 我的订单
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/want-to-watch"><i class="bi bi-bookmark-heart"></i> 想看</a></li>
+                            <li><a class="dropdown-item" href="/watched"><i class="bi bi-check-circle-fill"></i> 已看</a></li>
+                            <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-receipt"></i> 我的订单</a></li>
+                            <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container lottery-container pb-5">
+        <div class="lottery-header">
+            <h1 class="mb-3"><i class="bi bi-gift"></i> 抽奖赢电影票</h1>
+            <p class="mb-2">每位用户可抽奖8次，100%中奖！</p>
+            <p class="remaining-badge">
+                <i class="bi bi-star-fill"></i> 您还可抽奖 <span th:text="${remainingCount}">0</span> 次
+            </p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="lottery-wheel-container">
+                    <div class="wheel-wrapper">
+                        <div class="wheel-pointer"></div>
+                        <div class="wheel" id="wheel">
+                            <svg viewBox="0 0 400 400" id="wheelSvg">
+                            </svg>
+                        </div>
+                        <div class="wheel-center" id="spinBtn" th:classappend="${!canLottery} ? 'disabled'">
+                            <div class="wheel-center-text" th:text="${canLottery} ? '开始抽奖' : '次数已用完'">开始抽奖</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle"></i> 奖品设置：免费电影票 ×1 | 5元优惠券 ×2 | 1元优惠券 ×5
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="user-info-card">
+                    <h5 class="mb-3"><i class="bi bi-person-circle"></i> 我的账户</h5>
+                    <div class="info-item">
+                        <span><i class="bi bi-wallet2"></i> 账户余额</span>
+                        <span class="info-value">¥<span th:text="${user.balance}">0.00</span></span>
+                    </div>
+                    <div class="info-item">
+                        <span><i class="bi bi-ticket-perforated"></i> 免费电影票</span>
+                        <span class="info-value"><span th:text="${user.freeTickets}">0</span> 张</span>
+                    </div>
+                    <div class="info-item">
+                        <span><i class="bi bi-dice-5"></i> 已抽奖次数</span>
+                        <span class="info-value"><span th:text="${user.lotteryCount}">0</span> / 8 次</span>
+                    </div>
+                </div>
+
+                <div class="records-card">
+                    <div class="records-header">
+                        <i class="bi bi-clock-history"></i> 抽奖记录
+                    </div>
+                    <div th:if="${#lists.isEmpty(lotteryRecords)}" class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">暂无抽奖记录</p>
+                    </div>
+                    <div th:unless="${#lists.isEmpty(lotteryRecords)}">
+                        <div class="record-item" th:each="record : ${lotteryRecords}">
+                            <div>
+                                <span class="prize-badge" 
+                                      th:classappend="${record.prizeType.name() == 'FREE_TICKET'} ? 'prize-free' : 
+                                                      ${record.prizeType.name() == 'FIVE_YUAN'} ? 'prize-five' : 'prize-one'"
+                                      th:text="${record.prizeType.description}">奖品</span>
+                            </div>
+                            <small class="text-muted" th:text="${#temporals.format(record.createdAt, 'MM-dd HH:mm')}">时间</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="prizeModal">
+        <div class="prize-modal">
+            <div class="prize-icon" id="prizeIcon">🎁</div>
+            <h3 class="prize-title" id="prizeTitle">恭喜获得</h3>
+            <p class="prize-desc" id="prizeDesc">免费电影票1张</p>
+            <div id="prizeActions" class="prize-actions">
+                <button class="close-modal-btn" onclick="closeModal(true)">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 电影介绍网站. 保留所有权利.</p>
+            <p class="text-muted small mb-0">发现精彩，享受电影</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const prizes = [
+            { type: 'FREE_TICKET', text: '免费电影票', color: '#ff6b6b', icon: '🎫' },
+            { type: 'FIVE_YUAN', text: '5元优惠券', color: '#feca57', icon: '💰' },
+            { type: 'FIVE_YUAN', text: '5元优惠券', color: '#feca57', icon: '💰' },
+            { type: 'ONE_YUAN', text: '1元优惠券', color: '#48dbfb', icon: '💵' },
+            { type: 'ONE_YUAN', text: '1元优惠券', color: '#48dbfb', icon: '💵' },
+            { type: 'ONE_YUAN', text: '1元优惠券', color: '#48dbfb', icon: '💵' },
+            { type: 'ONE_YUAN', text: '1元优惠券', color: '#48dbfb', icon: '💵' },
+            { type: 'ONE_YUAN', text: '1元优惠券', color: '#48dbfb', icon: '💵' }
+        ];
+
+        let isSpinning = false;
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        function describeArc(x, y, radius, startAngle, endAngle) {
+            var start = polarToCartesian(x, y, radius, endAngle);
+            var end = polarToCartesian(x, y, radius, startAngle);
+            var largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+            var d = [
+                "M", x, y,
+                "L", start.x, start.y,
+                "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+                "Z"
+            ].join(" ");
+            return d;
+        }
+
+        function initWheel() {
+            const svg = document.getElementById('wheelSvg');
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 200;
+            const segmentAngle = 360 / prizes.length;
+
+            prizes.forEach((prize, index) => {
+                const startAngle = index * segmentAngle;
+                const endAngle = (index + 1) * segmentAngle;
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', describeArc(centerX, centerY, radius, startAngle, endAngle));
+                path.setAttribute('fill', prize.color);
+                path.setAttribute('stroke', 'white');
+                path.setAttribute('stroke-width', '2');
+                svg.appendChild(path);
+
+                const midAngle = startAngle + segmentAngle / 2;
+                const midPoint = polarToCartesian(centerX, centerY, radius * 0.65, midAngle);
+                
+                const textGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                let textRotation = midAngle + 90;
+                textRotation = textRotation % 360;
+                if (textRotation < 0) textRotation += 360;
+                if (textRotation > 180) {
+                    textRotation += 180;
+                }
+                textGroup.setAttribute('transform', `rotate(${textRotation}, ${midPoint.x}, ${midPoint.y})`);
+                
+                const iconText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                iconText.setAttribute('x', midPoint.x);
+                iconText.setAttribute('y', midPoint.y - 8);
+                iconText.setAttribute('text-anchor', 'middle');
+                iconText.setAttribute('dominant-baseline', 'middle');
+                iconText.setAttribute('font-size', '24');
+                iconText.textContent = prize.icon;
+                textGroup.appendChild(iconText);
+                
+                const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelText.setAttribute('x', midPoint.x);
+                labelText.setAttribute('y', midPoint.y + 12);
+                labelText.setAttribute('text-anchor', 'middle');
+                labelText.setAttribute('dominant-baseline', 'middle');
+                labelText.setAttribute('font-size', '12');
+                labelText.setAttribute('font-weight', 'bold');
+                labelText.setAttribute('fill', 'white');
+                labelText.setAttribute('style', 'text-shadow: 1px 1px 2px rgba(0,0,0,0.5)');
+                labelText.textContent = prize.text;
+                textGroup.appendChild(labelText);
+                
+                svg.appendChild(textGroup);
+            });
+
+            const centerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            centerCircle.setAttribute('cx', centerX);
+            centerCircle.setAttribute('cy', centerY);
+            centerCircle.setAttribute('r', '40');
+            centerCircle.setAttribute('fill', 'white');
+            svg.appendChild(centerCircle);
+        }
+
+        function spin() {
+            if (isSpinning) {
+                console.log('正在抽奖中，请等待...');
+                return;
+            }
+            
+            const spinBtn = document.getElementById('spinBtn');
+            
+            if (spinBtn.classList.contains('disabled')) {
+                console.log('按钮已禁用');
+                return;
+            }
+            
+            console.log('开始抽奖...');
+            isSpinning = true;
+            spinBtn.classList.add('disabled');
+            spinBtn.querySelector('.wheel-center-text').textContent = '抽奖中...';
+            
+            fetch('/lottery/spin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('抽奖结果:', result);
+                if (result.success) {
+                    const wheel = document.getElementById('wheel');
+                    const targetIndex = result.segmentIndex;
+                    const segmentAngle = 360 / prizes.length;
+                    
+                    const currentRotation = getCurrentRotation();
+                    const spins = 5;
+                    const targetRotation = currentRotation + spins * 360 + (360 - targetIndex * segmentAngle - segmentAngle / 2);
+                    
+                    wheel.style.transform = `rotate(${targetRotation}deg)`;
+                    
+                    setTimeout(() => {
+                        showPrize(result);
+                        isSpinning = false;
+                    }, 4500);
+                } else {
+                    alert(result.message);
+                    isSpinning = false;
+                    resetButtonState();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('抽奖失败，请稍后重试');
+                isSpinning = false;
+                resetButtonState();
+            });
+        }
+
+        function getCurrentRotation() {
+            const wheel = document.getElementById('wheel');
+            const transform = window.getComputedStyle(wheel).getPropertyValue('transform');
+            if (transform === 'none') return 0;
+            
+            const matrix = new DOMMatrix(transform);
+            const angle = Math.atan2(matrix.b, matrix.a);
+            return angle * (180 / Math.PI);
+        }
+
+        function updateUIAfterSpin() {
+            const remainingCountEl = document.querySelector('.remaining-badge span');
+            const spinBtn = document.getElementById('spinBtn');
+            
+            if (remainingCountEl) {
+                const remainingCount = parseInt(remainingCountEl.textContent) - 1;
+                remainingCountEl.textContent = remainingCount;
+                
+                if (remainingCount <= 0) {
+                    spinBtn.classList.add('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '次数已用完';
+                } else {
+                    spinBtn.classList.remove('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '开始抽奖';
+                }
+            }
+        }
+
+        function resetButtonState() {
+            const spinBtn = document.getElementById('spinBtn');
+            const remainingCountEl = document.querySelector('.remaining-badge span');
+            
+            if (remainingCountEl && spinBtn) {
+                const remainingCount = parseInt(remainingCountEl.textContent);
+                if (remainingCount > 0) {
+                    spinBtn.classList.remove('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '开始抽奖';
+                } else {
+                    spinBtn.classList.add('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '次数已用完';
+                }
+            }
+        }
+
+        function showPrize(result) {
+            const modal = document.getElementById('prizeModal');
+            const icon = document.getElementById('prizeIcon');
+            const title = document.getElementById('prizeTitle');
+            const desc = document.getElementById('prizeDesc');
+            const actionsContainer = document.getElementById('prizeActions');
+            
+            actionsContainer.innerHTML = '';
+            
+            if (result.prizeType === 'FREE_TICKET') {
+                icon.textContent = '🎫';
+                title.textContent = '恭喜获得免费电影票！';
+                desc.textContent = '您获得了1张免费电影票，已存入您的账户。点击"立即使用"选择电影，购票时可直接抵扣。';
+                
+                const useBtn = document.createElement('a');
+                useBtn.href = '/';
+                useBtn.className = 'close-modal-btn';
+                useBtn.innerHTML = '🎬 立即使用';
+                useBtn.onclick = function() {
+                    closeModal(false);
+                    return true;
+                };
+                actionsContainer.appendChild(useBtn);
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.style.background = 'linear-gradient(135deg, #6c757d 0%, #495057 100%)';
+                closeBtn.textContent = '稍后使用';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
+            } else if (result.prizeType === 'FIVE_YUAN') {
+                icon.textContent = '💰';
+                title.textContent = '恭喜获得5元优惠券！';
+                desc.textContent = '您获得了5元优惠券，已存入您的账户余额。购票时可选择使用余额抵扣。';
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.textContent = '确定';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
+            } else {
+                icon.textContent = '💵';
+                title.textContent = '恭喜获得1元优惠券！';
+                desc.textContent = '您获得了1元优惠券，已存入您的账户余额。购票时可选择使用余额抵扣。';
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.textContent = '确定';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal(refresh) {
+            const modal = document.getElementById('prizeModal');
+            modal.classList.remove('show');
+            if (refresh) {
+                location.reload();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            resetButtonState();
+            initWheel();
+        });
+        
+        document.getElementById('spinBtn').addEventListener('click', spin);
+    </script>
+</body>
+</html>
