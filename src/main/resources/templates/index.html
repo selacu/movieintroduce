@@ -1,34 +1,110 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>电影介绍 - 首页</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
-            <a class="navbar-brand" href="/">🎬 电影介绍</a>
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎬</span>
+                <span class="brand-text">电影介绍</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="/">首页</a>
+                        <a class="nav-link active" href="/">
+                            <i class="bi bi-house-door-fill"></i> 首页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/ranking">
+                            <i class="bi bi-trophy"></i> 排行榜
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/footprints">
+                            <i class="bi bi-clock-history"></i> 足迹
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/ticket/my-orders">
+                            <i class="bi bi-receipt"></i> 我的订单
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/want-to-watch"><i class="bi bi-bookmark-heart"></i> 想看</a></li>
+                            <li><a class="dropdown-item" href="/watched"><i class="bi bi-check-circle-fill"></i> 已看</a></li>
+                            <li><a class="dropdown-item" href="/ticket/my-orders"><i class="bi bi-receipt"></i> 我的订单</a></li>
+                            <li><a class="dropdown-item" href="/footprints"><i class="bi bi-clock-history"></i> 浏览足迹</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/logout" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="nav-link" href="/login">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container mt-5">
-        <div class="hero-section text-center mb-5">
-            <h1 class="display-4 fw-bold mb-3">欢迎来到电影介绍</h1>
-            <p class="lead text-muted">发现最新、最热门的电影，享受精彩的观影体验</p>
+    <!-- 英雄区域（带有背景图片） -->
+    <header class="hero-header">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="container text-center">
+                <h1 class="hero-title">
+                    <span class="highlight-text">🎬</span> 发现精彩电影
+                </h1>
+                <p class="hero-subtitle">探索最新上映的热门电影，开启您的观影之旅</p>
+                <!-- 主搜索框 -->
+                <form class="hero-search-form" action="/search" method="get">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-transparent border-0">
+                            <i class="bi bi-search text-white"></i>
+                        </span>
+                        <input type="text" class="form-control hero-search-input" name="keyword" placeholder="搜索电影、导演、演员... (多个关键词用空格分隔)">
+                        <button class="btn btn-primary hero-search-btn" type="submit">
+                            搜索电影
+                        </button>
+                    </div>
+                </form>
+                <!-- 热门搜索标签 -->
+                <div class="hero-tags mt-4">
+                    <span class="tag-label">热门搜索：</span>
+                    <a class="tag-item" th:href="@{/search(genre='科幻')}">科幻</a>
+                    <a class="tag-item" th:href="@{/search(genre='动作')}">动作</a>
+                    <a class="tag-item" th:href="@{/search(genre='喜剧')}">喜剧</a>
+                    <a class="tag-item" th:href="@{/search(genre='爱情')}">爱情</a>
+                    <a class="tag-item" th:href="@{/search(genre='动画')}">动画</a>
+                </div>
+            </div>
         </div>
+    </header>
+
+    <div class="container main-container">
 
         <section class="mb-5">
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -57,7 +133,15 @@
                                 电影简介...
                             </p>
                             <div class="mt-auto">
-                                <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-primary btn-sm w-100">查看详情</a>
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                                    <a sec:authorize="isAuthenticated()" th:href="@{/ticket/movie/{id}(id=${movie.id})}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 立即购票
+                                    </a>
+                                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-success btn-sm">
+                                        <i class="bi bi-ticket-perforated"></i> 登录购票
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -80,6 +164,9 @@
                                 <img th:src="${movie.imageUrl}" class="card-img-top" alt="电影海报" style="height: 280px; object-fit: cover;">
                             </a>
                             <span class="position-absolute top-0 start-0 badge bg-danger m-2">🔥 热门</span>
+                            <span th:if="${wantToWatchIds != null and wantToWatchIds.contains(movie.id)}" class="position-absolute top-0 end-0 badge bg-warning m-2">
+                                <i class="bi bi-bookmark-heart"></i> 想看
+                            </span>
                         </div>
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">
@@ -95,7 +182,79 @@
                                 电影简介...
                             </p>
                             <div class="mt-auto">
-                                <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-danger btn-sm w-100">查看详情</a>
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-outline-danger btn-sm">查看详情</a>
+                                    <form th:if="${wantToWatchIds == null or !wantToWatchIds.contains(movie.id)}" sec:authorize="isAuthenticated()" th:action="@{/want-to-watch/{id}(id=${movie.id})}" method="post">
+                                        <input type="hidden" name="redirect" value="/">
+                                        <button type="submit" class="btn btn-warning btn-sm w-100">
+                                            <i class="bi bi-bookmark-heart"></i> 想看
+                                        </button>
+                                    </form>
+                                    <form th:if="${wantToWatchIds != null and wantToWatchIds.contains(movie.id)}" sec:authorize="isAuthenticated()" th:action="@{/remove-want-to-watch/{id}(id=${movie.id})}" method="post">
+                                        <input type="hidden" name="redirect" value="/">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm w-100">
+                                            <i class="bi bi-bookmark-x"></i> 取消想看
+                                        </button>
+                                    </form>
+                                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-warning btn-sm">
+                                        <i class="bi bi-bookmark-heart"></i> 登录后想看
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <span class="badge bg-warning me-2">排行</span>电影排行榜
+                </h2>
+                <a href="/ranking" class="btn btn-outline-warning btn-sm">查看完整排行榜</a>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">热门电影排行榜</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <div class="list-group-item d-flex align-items-center" th:each="movie, status : ${top5HotMovies}">
+                                    <span class="badge bg-warning text-dark me-3" th:text="${status.index + 1}">1</span>
+                                    <img th:src="${movie.imageUrl}" class="rounded me-3" style="width: 60px; height: 80px; object-fit: cover;" alt="电影海报">
+                                    <div class="flex-grow-1">
+                                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
+                                        <div class="text-warning small">
+                                            <i class="bi bi-star-fill"></i> 
+                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">最新电影排行榜</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <div class="list-group-item d-flex align-items-center" th:each="movie, status : ${top5LatestMovies}">
+                                    <span class="badge bg-info text-white me-3" th:text="${status.index + 1}">1</span>
+                                    <img th:src="${movie.imageUrl}" class="rounded me-3" style="width: 60px; height: 80px; object-fit: cover;" alt="电影海报">
+                                    <div class="flex-grow-1">
+                                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none text-dark" th:text="${movie.title}">电影标题</a>
+                                        <div class="text-warning small">
+                                            <i class="bi bi-star-fill"></i> 
+                                            <span th:text="${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 2) : '暂无'}">0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
