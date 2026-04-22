@@ -39,44 +39,13 @@
             height: 100%;
             border-radius: 50%;
             position: relative;
-            overflow: hidden;
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
             transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
         }
         
-        .wheel-segment {
-            position: absolute;
-            width: 50%;
-            height: 50%;
-            left: 50%;
-            top: 0;
-            transform-origin: 0% 100%;
-            overflow: hidden;
-        }
-        
-        .wheel-segment-content {
-            position: absolute;
-            left: -100%;
-            width: 200%;
-            height: 200%;
-            background: var(--segment-color);
-            transform-origin: 50% 100%;
-            transform: rotate(22.5deg) skewY(-67.5deg);
-            text-align: center;
-            padding-top: 30px;
-        }
-        
-        .wheel-segment-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(22.5deg);
-            font-weight: bold;
-            font-size: 14px;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
-            width: 80px;
-            text-align: center;
+        .wheel svg {
+            width: 100%;
+            height: 100%;
         }
         
         .wheel-center {
@@ -260,11 +229,20 @@
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
         }
         
         .close-modal-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+        
+        .prize-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         
         .remaining-badge {
@@ -346,6 +324,8 @@
                     <div class="wheel-wrapper">
                         <div class="wheel-pointer"></div>
                         <div class="wheel" id="wheel">
+                            <svg viewBox="0 0 400 400" id="wheelSvg">
+                            </svg>
                         </div>
                         <div class="wheel-center" id="spinBtn" th:classappend="${!canLottery} ? 'disabled'">
                             <div class="wheel-center-text" th:text="${canLottery} ? '开始抽奖' : '次数已用完'">开始抽奖</div>
@@ -406,7 +386,9 @@
             <div class="prize-icon" id="prizeIcon">🎁</div>
             <h3 class="prize-title" id="prizeTitle">恭喜获得</h3>
             <p class="prize-desc" id="prizeDesc">免费电影票1张</p>
-            <button class="close-modal-btn" onclick="closeModal()">确定</button>
+            <div id="prizeActions" class="prize-actions">
+                <button class="close-modal-btn" onclick="closeModal(true)">确定</button>
+            </div>
         </div>
     </div>
 
@@ -431,37 +413,100 @@
         ];
 
         let isSpinning = false;
-        const canLottery = [[${canLottery}]];
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        function describeArc(x, y, radius, startAngle, endAngle) {
+            var start = polarToCartesian(x, y, radius, endAngle);
+            var end = polarToCartesian(x, y, radius, startAngle);
+            var largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+            var d = [
+                "M", x, y,
+                "L", start.x, start.y,
+                "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+                "Z"
+            ].join(" ");
+            return d;
+        }
 
         function initWheel() {
-            const wheel = document.getElementById('wheel');
+            const svg = document.getElementById('wheelSvg');
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 200;
             const segmentAngle = 360 / prizes.length;
-            
+
             prizes.forEach((prize, index) => {
-                const segment = document.createElement('div');
-                segment.className = 'wheel-segment';
-                segment.style.transform = `rotate(${index * segmentAngle}deg)`;
+                const startAngle = index * segmentAngle;
+                const endAngle = (index + 1) * segmentAngle;
                 
-                const content = document.createElement('div');
-                content.className = 'wheel-segment-content';
-                content.style.setProperty('--segment-color', prize.color);
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', describeArc(centerX, centerY, radius, startAngle, endAngle));
+                path.setAttribute('fill', prize.color);
+                path.setAttribute('stroke', 'white');
+                path.setAttribute('stroke-width', '2');
+                svg.appendChild(path);
+
+                const midAngle = startAngle + segmentAngle / 2;
+                const midPoint = polarToCartesian(centerX, centerY, radius * 0.65, midAngle);
                 
-                const text = document.createElement('div');
-                text.className = 'wheel-segment-text';
-                text.style.transform = `translate(-50%, -50%) rotate(${segmentAngle / 2}deg)`;
-                text.innerHTML = `${prize.icon}<br>${prize.text}`;
+                const textGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                let textRotation = midAngle + 90;
+                textRotation = textRotation % 360;
+                if (textRotation < 0) textRotation += 360;
+                if (textRotation > 180) {
+                    textRotation += 180;
+                }
+                textGroup.setAttribute('transform', `rotate(${textRotation}, ${midPoint.x}, ${midPoint.y})`);
                 
-                content.appendChild(text);
-                segment.appendChild(content);
-                wheel.appendChild(segment);
+                const iconText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                iconText.setAttribute('x', midPoint.x);
+                iconText.setAttribute('y', midPoint.y - 8);
+                iconText.setAttribute('text-anchor', 'middle');
+                iconText.setAttribute('dominant-baseline', 'middle');
+                iconText.setAttribute('font-size', '24');
+                iconText.textContent = prize.icon;
+                textGroup.appendChild(iconText);
+                
+                const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelText.setAttribute('x', midPoint.x);
+                labelText.setAttribute('y', midPoint.y + 12);
+                labelText.setAttribute('text-anchor', 'middle');
+                labelText.setAttribute('dominant-baseline', 'middle');
+                labelText.setAttribute('font-size', '12');
+                labelText.setAttribute('font-weight', 'bold');
+                labelText.setAttribute('fill', 'white');
+                labelText.setAttribute('style', 'text-shadow: 1px 1px 2px rgba(0,0,0,0.5)');
+                labelText.textContent = prize.text;
+                textGroup.appendChild(labelText);
+                
+                svg.appendChild(textGroup);
             });
+
+            const centerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            centerCircle.setAttribute('cx', centerX);
+            centerCircle.setAttribute('cy', centerY);
+            centerCircle.setAttribute('r', '40');
+            centerCircle.setAttribute('fill', 'white');
+            svg.appendChild(centerCircle);
         }
 
         function spin() {
-            if (!canLottery || isSpinning) return;
+            if (isSpinning) return;
+            
+            const spinBtn = document.getElementById('spinBtn');
+            
+            if (spinBtn.classList.contains('disabled')) {
+                return;
+            }
             
             isSpinning = true;
-            const spinBtn = document.getElementById('spinBtn');
             spinBtn.classList.add('disabled');
             
             fetch('/lottery/spin', {
@@ -477,8 +522,9 @@
                     const targetIndex = result.segmentIndex;
                     const segmentAngle = 360 / prizes.length;
                     
+                    const currentRotation = getCurrentRotation();
                     const spins = 5;
-                    const targetRotation = spins * 360 + (360 - targetIndex * segmentAngle - segmentAngle / 2);
+                    const targetRotation = currentRotation + spins * 360 + (360 - targetIndex * segmentAngle - segmentAngle / 2);
                     
                     wheel.style.transform = `rotate(${targetRotation}deg)`;
                     
@@ -486,14 +532,7 @@
                         showPrize(result);
                         isSpinning = false;
                         
-                        const remainingCount = document.querySelector('.remaining-badge span');
-                        if (remainingCount) {
-                            remainingCount.textContent = parseInt(remainingCount.textContent) - 1;
-                        }
-                        
-                        if (parseInt(remainingCount.textContent) <= 0) {
-                            spinBtn.querySelector('.wheel-center-text').textContent = '次数已用完';
-                        }
+                        updateUIAfterSpin();
                     }, 4500);
                 } else {
                     alert(result.message);
@@ -509,33 +548,101 @@
             });
         }
 
+        function getCurrentRotation() {
+            const wheel = document.getElementById('wheel');
+            const transform = window.getComputedStyle(wheel).getPropertyValue('transform');
+            if (transform === 'none') return 0;
+            
+            const matrix = new DOMMatrix(transform);
+            const angle = Math.atan2(matrix.b, matrix.a);
+            return angle * (180 / Math.PI);
+        }
+
+        function updateUIAfterSpin() {
+            const remainingCountEl = document.querySelector('.remaining-badge span');
+            const spinBtn = document.getElementById('spinBtn');
+            
+            if (remainingCountEl) {
+                const remainingCount = parseInt(remainingCountEl.textContent) - 1;
+                remainingCountEl.textContent = remainingCount;
+                
+                if (remainingCount <= 0) {
+                    spinBtn.classList.add('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '次数已用完';
+                } else {
+                    spinBtn.classList.remove('disabled');
+                    spinBtn.querySelector('.wheel-center-text').textContent = '开始抽奖';
+                }
+            }
+        }
+
         function showPrize(result) {
             const modal = document.getElementById('prizeModal');
             const icon = document.getElementById('prizeIcon');
             const title = document.getElementById('prizeTitle');
             const desc = document.getElementById('prizeDesc');
+            const actionsContainer = document.getElementById('prizeActions');
+            
+            actionsContainer.innerHTML = '';
             
             if (result.prizeType === 'FREE_TICKET') {
                 icon.textContent = '🎫';
                 title.textContent = '恭喜获得免费电影票！';
-                desc.textContent = '您获得了1张免费电影票，可在购票时使用';
+                desc.textContent = '您获得了1张免费电影票，可在购票时直接使用';
+                
+                const useBtn = document.createElement('a');
+                useBtn.href = '/';
+                useBtn.className = 'close-modal-btn';
+                useBtn.innerHTML = '🎬 立即使用';
+                useBtn.onclick = function() {
+                    closeModal(false);
+                    return true;
+                };
+                actionsContainer.appendChild(useBtn);
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.style.background = 'linear-gradient(135deg, #6c757d 0%, #495057 100%)';
+                closeBtn.textContent = '关闭';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
             } else if (result.prizeType === 'FIVE_YUAN') {
                 icon.textContent = '💰';
                 title.textContent = '恭喜获得5元优惠券！';
-                desc.textContent = '您获得了5元优惠券，已存入您的账户余额';
+                desc.textContent = '您获得了5元优惠券，已存入您的账户余额，可在购票时抵扣';
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.textContent = '确定';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
             } else {
                 icon.textContent = '💵';
                 title.textContent = '恭喜获得1元优惠券！';
-                desc.textContent = '您获得了1元优惠券，已存入您的账户余额';
+                desc.textContent = '您获得了1元优惠券，已存入您的账户余额，可在购票时抵扣';
+                
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'close-modal-btn';
+                closeBtn.textContent = '确定';
+                closeBtn.onclick = function() {
+                    closeModal(true);
+                };
+                actionsContainer.appendChild(closeBtn);
             }
             
             modal.classList.add('show');
         }
 
-        function closeModal() {
+        function closeModal(refresh) {
             const modal = document.getElementById('prizeModal');
             modal.classList.remove('show');
-            location.reload();
+            if (refresh) {
+                location.reload();
+            }
         }
 
         document.getElementById('spinBtn').addEventListener('click', spin);
