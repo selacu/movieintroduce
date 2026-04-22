@@ -432,3 +432,70 @@ footer {
 .movie-card:nth-child(3) { animation-delay: 0.2s; }
 .movie-card:nth-child(4) { animation-delay: 0.25s; }
 .movie-card:nth-child(5) { animation-delay: 0.3s; }
+
+/* ==================== 抽奖广告横幅样式 ==================== */
+.lottery-ad-banner {
+    background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    margin-top: 70px;
+    box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
+}
+
+.lottery-ad-link {
+    display: block;
+    text-decoration: none;
+    color: white;
+    padding: 12px 20px;
+    transition: all 0.3s ease;
+}
+
+.lottery-ad-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.lottery-ad-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.lottery-ad-icon {
+    font-size: 2rem;
+    animation: bounce 2s infinite;
+}
+
+.lottery-ad-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.lottery-ad-btn {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.lottery-ad-link:hover .lottery-ad-btn {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(5px);
+}
+
+@media (max-width: 768px) {
+    .lottery-ad-banner {
+        margin-top: 60px;
+    }
+    
+    .lottery-ad-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    .lottery-ad-text {
+        font-size: 1rem;
+    }
+}

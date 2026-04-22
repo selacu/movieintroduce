@@ -28,6 +28,7 @@ com\example\filmrcs\entity\UserMovie$WatchStatus.class
 com\example\filmrcs\repository\UserRepository.class
 com\example\filmrcs\controller\UserMovieController.class
 com\example\filmrcs\controller\AuthController.class
+com\example\filmrcs\controller\LotteryController.class
 com\example\filmrcs\service\CinemaService.class
 com\example\filmrcs\repository\ShowtimeRepository.class
 com\example\filmrcs\controller\FootprintController.class

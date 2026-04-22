@@ -4,8 +4,10 @@ import com.example.filmrcs.entity.Order;
 import com.example.filmrcs.entity.Showtime;
 import com.example.filmrcs.entity.User;
 import com.example.filmrcs.repository.OrderRepository;
+import com.example.filmrcs.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -16,10 +18,12 @@ import java.util.Random;
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, UserRepository userRepository) {
         this.orderRepository = orderRepository;
+        this.userRepository = userRepository;
     }
 
     public Order createOrder(User user, Showtime showtime, String seats, Integer ticketCount, String phone, String remark) {
@@ -30,9 +34,63 @@ public class OrderService {
         order.setSeats(seats);
         order.setTicketCount(ticketCount);
         order.setTotalAmount(showtime.getPrice() * ticketCount);
+        order.setDiscountAmount(0.0);
+        order.setFreeTicketsUsed(0);
+        order.setBalanceUsed(0.0);
         order.setStatus("PENDING");
         order.setPhone(phone);
         order.setRemark(remark);
+        return orderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Order createOrderWithDiscount(User user, Showtime showtime, String seats, 
+                                         Integer ticketCount, String phone, String remark,
+                                         Boolean useBalance, Integer freeTicketsToUse) {
+        double ticketPrice = showtime.getPrice();
+        double totalAmount = ticketPrice * ticketCount;
+        
+        int actualFreeTicketsToUse = Math.min(freeTicketsToUse, Math.min(user.getFreeTickets(), ticketCount));
+        double freeTicketDiscount = actualFreeTicketsToUse * ticketPrice;
+        
+        double balanceToUse = 0.0;
+        double remainingAmount = totalAmount - freeTicketDiscount;
+        
+        if (useBalance && user.getBalance() > 0 && remainingAmount > 0) {
+            balanceToUse = Math.min(user.getBalance(), remainingAmount);
+        }
+        
+        double totalDiscount = freeTicketDiscount + balanceToUse;
+        
+        Order order = new Order();
+        order.setOrderNumber(generateOrderNumber());
+        order.setUser(user);
+        order.setShowtime(showtime);
+        order.setSeats(seats);
+        order.setTicketCount(ticketCount);
+        order.setTotalAmount(totalAmount);
+        order.setDiscountAmount(totalDiscount);
+        order.setFreeTicketsUsed(actualFreeTicketsToUse);
+        order.setBalanceUsed(balanceToUse);
+        
+        if (totalDiscount >= totalAmount) {
+            order.setStatus("PAID");
+            order.setPaidAt(LocalDateTime.now());
+        } else {
+            order.setStatus("PENDING");
+        }
+        
+        order.setPhone(phone);
+        order.setRemark(remark);
+        
+        if (actualFreeTicketsToUse > 0) {
+            user.setFreeTickets(user.getFreeTickets() - actualFreeTicketsToUse);
+        }
+        if (balanceToUse > 0) {
+            user.setBalance(user.getBalance() - balanceToUse);
+        }
+        userRepository.save(user);
+        
         return orderRepository.save(order);
     }
 

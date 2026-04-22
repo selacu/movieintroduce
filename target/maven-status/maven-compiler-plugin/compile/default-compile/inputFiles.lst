@@ -1,7 +1,10 @@
 D:\filmrcs\src\main\java\com\example\filmrcs\service\ShowtimeService.java
+D:\filmrcs\src\main\java\com\example\filmrcs\repository\LotteryRecordRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\LogDemoController.java
+D:\filmrcs\src\main\java\com\example\filmrcs\controller\LotteryController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\OrderRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\UserRepository.java
+D:\filmrcs\src\main\java\com\example\filmrcs\entity\LotteryRecord.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\UserMovieController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\config\PasswordConfig.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\FootprintRepository.java
@@ -10,6 +13,7 @@ D:\filmrcs\src\main\java\com\example\filmrcs\controller\SearchController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\FootprintController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\controller\MovieController.java
 D:\filmrcs\src\main\java\com\example\filmrcs\service\MovieService.java
+D:\filmrcs\src\main\java\com\example\filmrcs\service\LotteryService.java
 D:\filmrcs\src\main\java\com\example\filmrcs\entity\Movie.java
 D:\filmrcs\src\main\java\com\example\filmrcs\entity\Showtime.java
 D:\filmrcs\src\main\java\com\example\filmrcs\FilmRcsApplication.java
@@ -18,6 +22,7 @@ D:\filmrcs\src\main\java\com\example\filmrcs\entity\Order.java
 D:\filmrcs\src\main\java\com\example\filmrcs\entity\UserMovie.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\CinemaRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\entity\Footprint.java
+D:\filmrcs\src\main\java\com\example\filmrcs\entity\PrizeType.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\MovieRepository.java
 D:\filmrcs\src\main\java\com\example\filmrcs\config\DataInitializer.java
 D:\filmrcs\src\main\java\com\example\filmrcs\repository\UserMovieRepository.java

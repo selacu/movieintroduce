@@ -123,6 +123,14 @@ public class TicketController {
         model.addAttribute("ticketCount", ticketCount);
         model.addAttribute("totalAmount", totalAmount);
         
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() && 
+            !"anonymousUser".equals(authentication.getName())) {
+            String username = authentication.getName();
+            Optional<User> userOptional = userService.findByUsername(username);
+            userOptional.ifPresent(user -> model.addAttribute("user", user));
+        }
+        
         return "ticket/confirm";
     }
 
@@ -132,6 +140,8 @@ public class TicketController {
                               @RequestParam Integer ticketCount,
                               @RequestParam(required = false) String phone,
                               @RequestParam(required = false) String remark,
+                              @RequestParam(required = false, defaultValue = "false") Boolean useBalance,
+                              @RequestParam(required = false, defaultValue = "0") Integer freeTicketsToUse,
                               RedirectAttributes redirectAttributes) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || 
@@ -146,10 +156,14 @@ public class TicketController {
             return "redirect:/login";
         }
         
+        User user = userOptional.get();
         Showtime showtime = showtimeService.getShowtimeById(showtimeId)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "场次不存在"));
         
-        Order order = orderService.createOrder(userOptional.get(), showtime, seats, ticketCount, phone, remark);
+        Order order = orderService.createOrderWithDiscount(
+            user, showtime, seats, ticketCount, phone, remark, 
+            useBalance, freeTicketsToUse
+        );
         
         redirectAttributes.addFlashAttribute("order", order);
         redirectAttributes.addFlashAttribute("success", true);

@@ -21,6 +21,15 @@ public class User {
     @Column(nullable = false)
     private Boolean enabled = true;
 
+    @Column(nullable = false)
+    private Double balance = 0.0;
+
+    @Column(nullable = false)
+    private Integer freeTickets = 0;
+
+    @Column(nullable = false)
+    private Integer lotteryCount = 0;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

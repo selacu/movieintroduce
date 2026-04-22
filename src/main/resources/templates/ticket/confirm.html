@@ -155,6 +155,45 @@
                 </div>
 
                 <div class="order-section">
+                    <h6><i class="bi bi-wallet2"></i> 账户优惠</h6>
+                    <div th:if="${user != null}">
+                        <div class="info-row">
+                            <span class="info-label">
+                                <i class="bi bi-wallet2"></i> 账户余额
+                            </span>
+                            <span class="info-value text-success">¥<span th:text="${user.balance}">0.00</span></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">
+                                <i class="bi bi-ticket-perforated"></i> 免费电影票
+                            </span>
+                            <span class="info-value text-success"><span th:text="${user.freeTickets}">0</span> 张</span>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="useBalance" name="useBalance" th:checked="${user.balance > 0}" 
+                                       th:disabled="${user.balance <= 0}">
+                                <label class="form-check-label" for="useBalance">
+                                    使用余额抵扣（当前余额：¥<span th:text="${user.balance}">0.00</span>）
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-0" th:if="${user.freeTickets > 0 and ticketCount > 0}">
+                            <label class="form-label">使用免费电影票（每张可抵扣1张电影票）</label>
+                            <select class="form-select" name="freeTicketsToUse" id="freeTicketsToUse">
+                                <option value="0" selected>不使用</option>
+                                <option th:each="i : ${#numbers.sequence(1, #numbers.min(user.freeTickets, ticketCount))}" 
+                                        th:value="${i}" th:text="${i} + ' 张'">1 张</option>
+                            </select>
+                            <small class="text-muted">每张免费电影票可抵扣1张电影票</small>
+                        </div>
+                    </div>
+                    <div th:if="${user == null}" class="text-muted">
+                        <i class="bi bi-info-circle"></i> 登录后可使用账户优惠
+                    </div>
+                </div>
+
+                <div class="order-section">
                     <h6><i class="bi bi-person-circle"></i> 联系信息</h6>
                     <form id="orderForm" th:action="@{/ticket/create}" method="post">
                         <input type="hidden" name="showtimeId" th:value="${showtime.id}">
@@ -175,8 +214,12 @@
                 <div class="total-row">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <span class="text-muted">订单金额：</span>
-                            <span class="text-danger fs-3 fw-bold">¥<span th:text="${totalAmount}">100.00</span></span>
+                            <div class="text-muted mb-1">订单金额：<span class="text-dark">¥<span th:text="${totalAmount}">100.00</span></span></div>
+                            <div id="discountInfo" class="text-success small mb-1" style="display: none;">
+                                优惠抵扣：-¥<span id="discountAmount">0.00</span>
+                            </div>
+                            <span class="text-muted">实付金额：</span>
+                            <span class="text-danger fs-3 fw-bold">¥<span id="finalAmount" th:text="${totalAmount}">100.00</span></span>
                         </div>
                         <button type="button" onclick="submitOrder()" class="btn btn-success pay-btn">
                             <i class="bi bi-credit-card"></i> 提交订单
@@ -195,7 +238,43 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
+    <script th:inline="javascript">
+        var ticketPrice = [[${showtime.price}]];
+        var ticketCount = [[${ticketCount}]];
+        var userBalance = [[${user != null ? user.balance : 0}]];
+        var userFreeTickets = [[${user != null ? user.freeTickets : 0}]];
+        var totalAmount = [[${totalAmount}]];
+
+        function calculateDiscount() {
+            var useBalance = document.getElementById('useBalance') ? document.getElementById('useBalance').checked : false;
+            var freeTicketsSelect = document.getElementById('freeTicketsToUse');
+            var freeTicketsToUse = freeTicketsSelect ? parseInt(freeTicketsSelect.value) : 0;
+
+            var freeTicketDiscount = freeTicketsToUse * ticketPrice;
+            var remainingAmount = totalAmount - freeTicketDiscount;
+            
+            var balanceToUse = 0;
+            if (useBalance && userBalance > 0 && remainingAmount > 0) {
+                balanceToUse = Math.min(userBalance, remainingAmount);
+            }
+
+            var totalDiscount = freeTicketDiscount + balanceToUse;
+            var finalAmount = totalAmount - totalDiscount;
+
+            var discountInfo = document.getElementById('discountInfo');
+            var discountAmountSpan = document.getElementById('discountAmount');
+            var finalAmountSpan = document.getElementById('finalAmount');
+
+            if (totalDiscount > 0) {
+                discountInfo.style.display = 'block';
+                discountAmountSpan.textContent = totalDiscount.toFixed(2);
+            } else {
+                discountInfo.style.display = 'none';
+            }
+
+            finalAmountSpan.textContent = finalAmount.toFixed(2);
+        }
+
         function submitOrder() {
             var phoneInput = document.querySelector('input[name="phone"]');
             if (!phoneInput.value || phoneInput.value.trim() === '') {
@@ -205,6 +284,18 @@
             }
             document.getElementById('orderForm').submit();
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var useBalanceCheckbox = document.getElementById('useBalance');
+            var freeTicketsSelect = document.getElementById('freeTicketsToUse');
+
+            if (useBalanceCheckbox) {
+                useBalanceCheckbox.addEventListener('change', calculateDiscount);
+            }
+            if (freeTicketsSelect) {
+                freeTicketsSelect.addEventListener('change', calculateDiscount);
+            }
+        });
     </script>
 </body>
 </html>

@@ -33,6 +33,15 @@ public class Order {
     private Double totalAmount;
 
     @Column(nullable = false)
+    private Double discountAmount = 0.0;
+
+    @Column(nullable = false)
+    private Integer freeTicketsUsed = 0;
+
+    @Column(nullable = false)
+    private Double balanceUsed = 0.0;
+
+    @Column(nullable = false)
     private String status;
 
     private String phone;
